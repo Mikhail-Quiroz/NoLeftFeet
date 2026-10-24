@@ -1,8 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { LOCAL_MODE } from '@/lib/local-mode'
-
-const PROTECTED = ['/analyze', '/diary', '/session', '/live']
+import { gateRedirect } from '@/lib/gate'
 
 export async function middleware(request: NextRequest) {
   if (LOCAL_MODE) {
@@ -41,15 +40,9 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-
-  if (!user && PROTECTED.some((p) => pathname.startsWith(p))) {
-    return NextResponse.redirect(new URL('/auth', request.url))
-  }
-
-  if (user && pathname === '/auth') {
-    return NextResponse.redirect(new URL('/analyze', request.url))
-  }
+  // Signed out → sign-in; signed in but not yet past the 13+ check (/welcome) → there first.
+  const to = gateRedirect(request.nextUrl.pathname, user)
+  if (to) return NextResponse.redirect(new URL(to, request.url))
 
   return supabaseResponse
 }

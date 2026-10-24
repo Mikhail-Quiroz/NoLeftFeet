@@ -7,6 +7,7 @@
 // browsers do not hand out the frames of a video element that is not.
 import { fitBox, type Box, type ReelClock, type Segment } from './highlights'
 import type { RecordedPart } from './recorder'
+import { fitBitrate } from '../media/saveLimit'
 
 export interface Reel extends ReelClock {
   blob: Blob
@@ -84,7 +85,10 @@ export async function cutReel(
   canvas.width = width
   canvas.height = height
   const ctx = canvas.getContext('2d')!
-  const recorder = new MediaRecorder(canvas.captureStream(FPS), { mimeType: type, videoBitsPerSecond: BITRATE })
+  const total = segments.reduce((s, x) => s + (x.toMs - x.fromMs), 0)
+  // A long reel gets a lower bitrate, so it still fits the size Storage takes (lib/media/saveLimit.ts).
+  const bitrate = fitBitrate(total / 1000, BITRATE)
+  const recorder = new MediaRecorder(canvas.captureStream(FPS), { mimeType: type, videoBitsPerSecond: bitrate })
   const chunks: Blob[] = []
   recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data) }
   const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve() })
@@ -94,7 +98,6 @@ export async function cutReel(
   // no guide (Chrome fires it 150-300 ms late, and its mp4 and webm disagree on which moment
   // media time 0 is), so it is worked back from the end: the moment it was stopped, less its length.
   const mediaZero = new Map<number, number>()
-  const total = segments.reduce((s, x) => s + (x.toMs - x.fromMs), 0)
   let done = 0
   let activeMs = 0
   let thumb: Promise<Blob | null> | null = null

@@ -271,7 +271,7 @@ After (python / browser-cpu / browser-gpu):
 
 | Clips | Result |
 |---|---|
-| Blind test | 29+1 / 26+5 / 29+3 of 30 (named in order + invented) |
+| Blind test | 29+1 / 26+2 / 29+2 of 30 (named in order + invented; 26+5 and 29+3 before the camera-setup fix below) |
 | Second turns | 10/10/10, every count exact |
 | Fan kick vs front battement | 9/9/9 of 10 |
 | Front-facing front battements (HQ 9-14) | 6/6/6 |
@@ -286,9 +286,24 @@ Switch tilts at 15 fps mostly fail. The misses:
   missed them too.
 - **A calypso that travels under 0.3 torso lengths** gets no critique: `legShape` needs the travel
   direction.
-- **During the camera setup** (the dancer against the lens, the legs out of the picture), the browser
-  readers invented jumps and a side battement. The GPU reader also turned a left/right swap into a
-  300-degree turn.
+- **The GPU reader turned a left/right swap into a 300-degree turn** after blind 3's switch leap.
+
+**The camera setup (fixed 2026-10-15).** Blind 2 opens on the dancer leaning over the phone, head and
+feet out of the picture. The pose model drew a small whole body over the shirt and shorts, and the
+browser readers counted its guessed legs as two jumps and a side battement (CPU) and a jump (GPU).
+`MoveEngine.emit` now drops any move whose legs the camera didn't see, judged over the move ±300 ms
+by two medians (`unseenFeetVis`, `hiddenFeetVis`, `hiddenLegM`):
+- the model's visibility of the ankles, heels and toes, averaged, must reach 0.5;
+- below 0.7, its 3-D legs (hip-knee-ankle, both legs averaged) must reach 0.59 m.
+
+The invented moves read feet 0.51-0.67 and legs 0.48-0.56 m. Of 1,696 real moves (three readers,
+native and 15 fps), none read feet under 0.71. The drop is logged ("... not counted: the legs were out
+of the picture"), and `realFootage.test.ts` checks that nothing is counted in blind 2's first 9.5 s.
+
+On /live the same test over the last half second is `MoveEngine.legsInView`. After 1.5 s of it failing
+(frames with no pose count too), `LiveClient` shows "Step back — I can't see your feet". Replayed over
+all footage, that chip comes up inside one real move (chaîné 5, entering from the side), against 7-28
+moves for looser rules on feet visibility alone.
 
 ### Live session summary and highlight reel
 
@@ -332,6 +347,37 @@ keep every page usable at phone width and avoid browser-only assumptions that a 
 - Store packaging (not done yet): Android by Trusted Web Activity (Bubblewrap / PWABuilder) or
   Capacitor; iOS by Capacitor (needs a Mac with Xcode); Windows by PWABuilder; desktop browsers can
   install the site directly.
+- **Apple first** (the user's choice, 2026-10-15). The route: host the site and backend, join the
+  Apple Developer Program, wrap with Capacitor and build on a cloud Mac, then TestFlight, then review.
+  Apple's rules this app must meet:
+  - in-app account deletion (done: `DELETE /account`);
+  - Sign in with Apple, because the app offers Google sign-in. Done for the web:
+    - `/auth` shows "Continue with Apple" (black, Apple logo, system font: Apple's button rules) above
+      Google, only once the Supabase project reports Apple switched on (`lib/authProviders.ts` reads
+      `/auth/v1/settings`), so the live site never offers a broken button. In development `/auth?apple`
+      shows it anyway.
+    - Setup steps are in ROADMAP's Supabase setup.
+    - Still to do in the iOS app: native Sign in with Apple (a Capacitor plugin, then
+      `signInWithIdToken`). Google blocks its sign-in inside an embedded web view, so on iOS Google must
+      open in the system browser or use a native plugin.
+    - Apple also asks that account deletion revoke the user's Apple tokens; Supabase doesn't keep them,
+      so that needs the native flow's authorization code.
+  - a privacy policy: done, `/privacy` (public; linked from the sign-in page and the account menu).
+    Its statements must stay true of the code (see the page's header comment). `lib/legal.ts` holds the
+    contact email (still null until the user picks one) and the effective date.
+  - **13+ accounts** (the user's choice, 2026-10-16). A video of a child is personal information under
+    COPPA, so an under-13 account would need a parent's verified consent. Younger dancers are filmed
+    through a parent's or teacher's account instead.
+    - **The check:** after the first sign-in (any method), the middleware (`lib/gate.ts`, unit-tested)
+      sends a user without `age_ok` + `film_ok` in their Supabase `user_metadata` to `/welcome`.
+    - **What it asks:** a date of birth, without saying what age is needed (a neutral age screen), and
+      "I'm the dancer, or I have permission to film them".
+    - **What is kept:** only `age_ok`, `film_ok` and `agreed_at`, never the date (`lib/age.ts` `ageOn`).
+    - **Under 13:** the account is deleted on the spot (`DELETE /account`), the user is signed out, and
+      `/auth?under13=1` explains why.
+    - **Local mode** has no account: the middleware skips the check and `/welcome` only moves on.
+  - still to do: the camera permission text, and enough app-like features not to be "just a website",
+    e.g. saving reels to Photos and spoken cues.
 
 ### Python pipeline (`analysis/`, `pose/`, `render/`, `utils/`, `knowledge/`) - legacy
 
@@ -343,6 +389,11 @@ Four stages run in sequence:
 
 `shared/cues.json` and `shared/thresholds.json` are the single source of truth for all coaching cues and scoring thresholds. Do not hardcode cue text or threshold values elsewhere.
 
+A cue can be worded for one move: an optional `moves` map in its cues.json entry overrides `cue`, `why`
+or `drill` for that move (`level_the_leap` for `switch`, `lift_chest` for `arabesque`). The browser reads
+it through `cueText(cueId, move)` (`lib/live/scoring.ts`), which `feedbackFor` feeds the move. The Python
+pipeline reads only the top-level fields.
+
 ### Backend (`backend/`)
 
 FastAPI. Entry point: `backend/main.py` (adds monorepo root to `sys.path`).
@@ -351,11 +402,22 @@ FastAPI. Entry point: `backend/main.py` (adds monorepo root to `sys.path`).
 - `core/auth.py`: `get_current_user` FastAPI dependency — verifies Supabase Bearer JWT via service role client
 - `core/pipeline.py`: `run_pipeline()` — sync 4-stage wrapper run via `BackgroundTasks`; saves results under `backend/job_results/{job_id}/`
 - `routers/sessions.py`: `POST /sessions` (save a browser-analysed upload: video ≤200 MB as .mp4/.mov/.m4v/.webm, version 2 report, thumb, pose track), list / get / rename / delete. In local mode a session lives in `job_results/{id}/` (`video.<ext>`, `report.json`, `thumb.jpg`, `pose.json.gz`); in Supabase mode the pose track sits next to the video as `<user>/<id>.pose.json.gz`.
+  A video over `STORAGE_MAX_FILE_MB` (default 50, Supabase's free-plan file limit) gets a plain 413 instead
+  of a Storage error; the browser shrinks videos before saving, so this only catches strays.
   A new session is named "Session N" or "Live session N" (`_next_title`: one past the highest number
   of its kind, so a delete never repeats a name and renamed sessions don't count). The frontend shows
   names saved before that ("Session 013 — Oct 05, 2026") as "Session 13" (`lib/sessionNames.ts`
   `displayTitle`); the stored titles are not migrated.
+- `routers/account.py`: `DELETE /account`, the App Store's required in-app account deletion (the
+  "Delete account" item in the account menu, `components/layout/Navbar.tsx`). It removes the user's
+  files from both buckets (their `<user>/` folders plus any path a session row points at), then their
+  `jobs` and `sessions` rows (older projects' tables reference `auth.users` with no ON DELETE action;
+  ROADMAP's SQL now cascades), then the user
+  (`auth.admin.delete_user`). In local mode it deletes the user's local sessions. The browser then
+  signs out locally and lands on `/auth?deleted=1`.
 - `routers/analyze.py`, `routers/jobs.py`: the old server pipeline (`POST /analyze`, `GET /jobs/{id}`). Unused by the web app since uploads moved to the browser.
+  `main.py` mounts `analyze` only when it imports: it needs OpenCV, which `requirements.txt` leaves out, so a
+  deployed backend (requirements alone, checked in a clean venv 2026-10-18) starts without it.
 
 **Security**: `SUPABASE_SERVICE_ROLE_KEY` must stay backend-only (`backend/.env`). Never expose it to the frontend.
 
@@ -370,11 +432,41 @@ Next.js **16** + React 19 + Tailwind **4** (CSS-first, no tailwind.config.js). *
 - `lib/supabase-server.ts`: server client (`createServerClient` with cookies)
 
 **Env vars**:
-- Frontend: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_BACKEND_URL` → `frontend/.env.local`
-- Backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_ORIGIN` → `backend/.env`
+- Frontend: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_LOCAL_MODE` → `frontend/.env.local`
+- Backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_ORIGIN`, `LOCAL_MODE`, optional `STORAGE_MAX_FILE_MB` → `backend/.env`
+
+**Saving videos fits Storage's file limit** (50 MB on Supabase's free plan; the app aims under
+`SAVE_LIMIT_BYTES`, 45 MB, in `lib/media/saveLimit.ts`):
+- An upload over it is re-encoded in the browser before saving (`lib/upload/shrink.ts`). It uses
+  Mediabunny (WebCodecs, pinned at 1.61.1, loaded only when needed): H.264 at most 1280 px, up to 4 Mbps from
+  `fitBitrate`, AAC 128 kbps when encodable. The timeline is unchanged, so the pose track still lines up.
+  The user's iPhone HEVC/HDR recordings went 48.5 → 12.1 MB in 4.6 s and 88.6 → 24.9 MB in 7.6 s.
+- A Live highlight reel lowers its MediaRecorder bitrate by length (`lib/live/reel.ts`).
+- Vercel builds with Root Directory `frontend`, and `prebuild` copies `/shared` from outside it: keep
+  "Include files outside the root directory" on.
 
 **Copy** is American English ("analyze", "practice", "center", "color"): the user reads British spellings as
 mistakes.
+
+**The app is called NoLeftFeet** (the user's name for it, 2026-10-17): the header, page titles, the manifest
+(`name` and `short_name`), the offline page and the privacy page. The repository and the backend keep their
+old names.
+
+**The user's voice.** On 2026-10-17 the user rewrote much of the app's text, and Claude drafted the rest to
+match. Their remaining lines live in their Google Doc "Dance Rewrite Stuff" (Current text = what the app
+shows; the Your rewrite column is theirs). How they write:
+- the app speaks as "I" ("I could not identify any moves.");
+- short sentences, often starting "Ensure" or "Fully";
+- no em dashes;
+- few ellipses;
+- the odd exclamation mark ("Keep it up!");
+- plain words over ballet terms ("bar or wall", not "barre");
+- drills end "Repeat 10 times on both sides" (with "for 3 seconds" for holds).
+
+**Results page details the user asked for (2026-10-17):**
+- the speed button opens a menu (0.25× to 2×, `SPEEDS` in `components/results/SkeletonVideo.tsx`): one tap opens it, a second picks;
+- each move's "Specific scoring." fold starts closed, and a move picked on the score chart opens alone, closing the one opened before (`showMove`);
+- the sparkle under "Your strongest" is gone: measured on the user's 7 saved sessions, it added 40px of empty space under the video in 4 of them.
 
 **Design system** (`app/globals.css`): Rose & teal, from the user's reference app (chosen 2026-10-07). Friendly,
 rounded and playful: a soft rose page `paper` (#F8E3EB), cream `surface` cards, gold `sun` (#F5B13D) primary
@@ -397,8 +489,9 @@ what it sits on (4.5:1, 3:1 for big headings); grey text is not used on rose or 
 - **Results** (`components/results/Results.tsx`): a big score, three tall stat tiles, the video beside "Work on
   this first" / "Your strongest", and `ScoreLine` (scored moves as a smooth line, change bubbles, the lowest
   move's score in a dark tag).
-- **Video player** (`components/results/SkeletonVideo.tsx`): our own controls (play, seek, time, 1× / 0.5× /
-  0.25×, sound, full screen), not the browser's: its full screen showed the video without the skeleton, and
+- **Video player** (`components/results/SkeletonVideo.tsx`): our own controls (play, seek, time, the speed
+  menu, sound, full screen), not the browser's. The speed menu is see-through like the play button, and opens
+  from the controls row's right end so it fits a 320 px phone. The browser's own full screen showed the video without the skeleton, and
   its dark control shade stayed up. Full screen takes the whole player (video, skeleton, "Hide skeleton"),
   and the controls fade after 2.2 s without the pointer moving - in full screen even while paused. An
   iPhone has no full screen for page elements, so there the player fills the window (`fixed inset-0`).
@@ -427,6 +520,8 @@ RLS: user_id = auth.uid()
 ```
 
 Storage buckets: `videos` (the uploaded video and its `.pose.json.gz`; old sessions: annotated mp4), `thumbs` (thumbnail jpg). Both private.
+The full setup SQL is in ROADMAP ("Supabase SQL"). There, both tables cascade from `auth.users`, `jobs.session_id`
+is SET NULL, and the buckets are created too. The live project was made with it on 2026-10-18.
 
 ## Roadmap status
 

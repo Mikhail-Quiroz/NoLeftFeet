@@ -222,6 +222,15 @@ async def create_session(
         add_session(entry)
         return entry
 
+    # Storage takes files up to its plan's limit. The browser shrinks a bigger video before saving it
+    # (frontend lib/upload/shrink.ts); this says so plainly if one still gets here.
+    if video_bytes and len(video_bytes) > settings.storage_max_file_mb * 1024 * 1024:
+        raise HTTPException(
+            413,
+            f"This video is too big to save ({len(video_bytes) / 1024 / 1024:.0f} MB). "
+            f"The limit is {settings.storage_max_file_mb} MB.",
+        )
+
     vid_storage_path   = f"{user['id']}/{session_id}{ext}" if video_bytes else None
     thumb_storage_path = f"{user['id']}/{session_id}.jpg" if thumb_bytes else None
     if vid_storage_path:

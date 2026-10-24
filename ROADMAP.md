@@ -293,8 +293,13 @@ In-browser real-time coaching on a new `/live` route (same auth protection as `/
 The README links here — these are the one-time steps to run the app against your own free Supabase project.
 
 - [ ] Create a Supabase project; run the SQL below ([Supabase SQL](#supabase-sql-run-in-sql-editor)) for the `sessions` + `jobs` tables + RLS policies
-- [ ] Create private Storage buckets: `videos`, `thumbs`
+- [ ] Private Storage buckets `videos` and `thumbs` (the SQL below creates them). The free plan caps each file at 50 MB, while uploads allow 200 MB: shrink videos before saving, or go Pro.
 - [ ] Enable Google OAuth in Supabase Auth dashboard → add `http://localhost:3000/auth/callback` as a redirect URL
+- [ ] Sign in with Apple (needs an Apple Developer account). The sign-in page shows "Continue with Apple" by itself once the provider is on:
+  1. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers: register an App ID (e.g. `com.yourname.dance`) with Sign in with Apple ticked.
+  2. Identifiers → Services IDs: register one (e.g. `com.yourname.dance.web`), tick Sign in with Apple → Configure: the App ID above, domain `<project-ref>.supabase.co`, return URL `https://<project-ref>.supabase.co/auth/v1/callback`.
+  3. Keys: create a key with Sign in with Apple for that App ID; download the `.p8` (only once) and note its Key ID and your Team ID.
+  4. Supabase → Authentication → Providers → Apple: turn it on, Client IDs = the Services ID (later also the app's bundle ID), secret = the JWT made from the `.p8`, Team ID, Key ID and Services ID with Supabase's Apple guide. It expires after at most 6 months: set a reminder to make a new one.
 - [ ] Copy `backend/.env.example` → `backend/.env` and fill `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`
 - [ ] Copy `frontend/.env.example` → `frontend/.env.local` and fill `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
@@ -313,10 +318,10 @@ npm run dev                  # runs on :3000
 
 ### Supabase SQL (run in SQL editor)
 ```sql
--- sessions table
+-- sessions table (a deleted user takes their rows with them)
 CREATE TABLE sessions (
   id            UUID    DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id       UUID    NOT NULL REFERENCES auth.users(id),
+  user_id       UUID    NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   title         TEXT    NOT NULL,
   created_at    TIMESTAMPTZ DEFAULT now(),
   duration_s    NUMERIC,
@@ -330,19 +335,24 @@ ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "own sessions" ON sessions FOR ALL
   USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 
--- jobs table
+-- jobs table (the older server-side analysis; a deleted session leaves its job without a link)
 CREATE TABLE jobs (
   id         UUID   DEFAULT gen_random_uuid() PRIMARY KEY,
-  user_id    UUID   NOT NULL REFERENCES auth.users(id),
+  user_id    UUID   NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   status     TEXT   NOT NULL DEFAULT 'queued'
              CHECK (status IN ('queued','running','done','failed')),
   stage      TEXT,
   percent    NUMERIC DEFAULT 0,
-  session_id UUID   REFERENCES sessions(id),
+  session_id UUID   REFERENCES sessions(id) ON DELETE SET NULL,
   error      TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE jobs ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "own jobs" ON jobs FOR ALL
   USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
+
+-- private Storage buckets: videos (and each video's pose track), thumbs
+INSERT INTO storage.buckets (id, name, public) VALUES
+  ('videos', 'videos', false),
+  ('thumbs', 'thumbs', false);
 ```

@@ -349,3 +349,31 @@ def test_each_kind_counts_on_from_its_highest_number(local):
     # ...and a session renamed by the dancer no longer counts.
     client.patch(f"/sessions/{ids['Session 2']}", json={"title": "Recital run"})
     assert post(REPORT) == "Session 4"
+
+
+def test_a_video_over_the_storage_limit_is_refused_plainly(monkeypatch):
+    """Storage takes files up to its plan's limit: a bigger video gets a plain 413 and nothing is uploaded."""
+    from fastapi.testclient import TestClient
+    from main import app
+    from core.auth import _admin_client, get_current_user
+    from core.config import settings
+
+    monkeypatch.setattr(settings, "local_mode", False)
+    monkeypatch.setattr(settings, "storage_max_file_mb", 1)
+    supabase = MagicMock()
+
+    async def fake_user():
+        return {"id": "user-1", "email": "user@example.com"}
+
+    app.dependency_overrides[get_current_user] = fake_user
+    app.dependency_overrides[_admin_client] = lambda: supabase
+    try:
+        client = TestClient(app, raise_server_exceptions=False)
+        big = b"\x00\x00\x00\x18ftypmp42" + b"\x00" * (2 * 1024 * 1024)
+        r = client.post("/sessions", files={"video": ("clip.mp4", big, "video/mp4")}, data={"report": json.dumps(REPORT)})
+        assert r.status_code == 413
+        assert "too big to save (2 MB)" in r.json()["detail"]
+        assert "The limit is 1 MB." in r.json()["detail"]
+        supabase.storage.from_.assert_not_called()
+    finally:
+        app.dependency_overrides.clear()

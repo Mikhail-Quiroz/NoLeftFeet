@@ -63,7 +63,7 @@ export function feedbackFor(ev: Pick<MoveEvent, 'move' | 'metrics'>): RepFeedbac
   if (ev.move === 'jump') return jumpFeedback()
   if (ev.move === 'leapUnsure') return leapUnsureFeedback()
   if (ev.move === 'turnUnsure') return turnFeedback()
-  return selectFeedback(ev.metrics)
+  return selectFeedback(ev.metrics, ev.move)
 }
 
 /** Labels for the metrics the move engine reports. Display text only; thresholds and cues live in shared/. */

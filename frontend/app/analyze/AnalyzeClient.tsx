@@ -12,6 +12,8 @@ import {
 } from '@/lib/upload/analyzeVideo'
 import { buildReport, type SessionReport } from '@/lib/upload/report'
 import { trackToGzip, type PoseTrack } from '@/lib/upload/poseTrack'
+import { shrinkForSaving } from '@/lib/upload/shrink'
+import { SAVE_LIMIT_BYTES } from '@/lib/media/saveLimit'
 import { listSessions, saveSession, useAuthToken, type SessionSummary } from '@/lib/sessions'
 import { useWakeLock } from '@/lib/useWakeLock'
 import Results from '@/components/results/Results'
@@ -23,12 +25,17 @@ import ScreenColor from '@/components/ui/ScreenColor'
 import { CoachedMoves, LatestSession, PracticeStats, Tips, useToday } from './HomeParts'
 
 type Stage = 'idle' | 'analyzing' | 'done' | 'error'
-type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved'; id: string } | { kind: 'failed'; message: string }
+type SaveState =
+  | { kind: 'idle' }
+  | { kind: 'shrinking'; progress: number }
+  | { kind: 'saving' }
+  | { kind: 'saved'; id: string }
+  | { kind: 'failed'; message: string }
 
 const VIDEO_EXT = /\.(mp4|m4v|mov|webm)$/i
 
 function checkFile(f: File): string | null {
-  if (!VIDEO_EXT.test(f.name) && !f.type.startsWith('video/')) return 'That doesn’t look like a video. Pick an .mp4, .mov or .webm file.'
+  if (!VIDEO_EXT.test(f.name) && !f.type.startsWith('video/')) return 'Pick an .mp4, .mov or .webm file.'
   if (!VIDEO_EXT.test(f.name)) return 'Only .mp4, .mov, .m4v and .webm videos can be saved.'
   if (f.size > MAX_FILE_BYTES) return `That file is ${(f.size / 1024 / 1024).toFixed(0)} MB. The limit is ${MAX_FILE_BYTES / 1024 / 1024} MB.`
   return null
@@ -209,10 +216,13 @@ export default function AnalyzeClient() {
   }, [stage, report, file, token, ready])
 
   async function doSave(tok: string, f: File, rep: SessionReport) {
-    setSave({ kind: 'saving' })
     try {
+      // Storage takes files up to 50 MB, so a bigger upload is saved as a smaller copy (lib/upload/shrink.ts).
+      if (f.size > SAVE_LIMIT_BYTES) setSave({ kind: 'shrinking', progress: 0 })
+      const video = await shrinkForSaving(f, (p) => setSave({ kind: 'shrinking', progress: p }))
+      setSave({ kind: 'saving' })
       const parts = pendingSave.current ?? { thumb: null, pose: null }
-      const saved = await saveSession(tok, { video: f, report: rep, ...parts })
+      const saved = await saveSession(tok, { video, report: rep, ...parts })
       setSave({ kind: 'saved', id: saved.id })
       refreshRecent(tok)
     } catch (e) {
@@ -279,7 +289,7 @@ export default function AnalyzeClient() {
           <div className="flex items-end justify-between gap-4 px-1">
             <div>
               <p className="eyebrow">{progress ? 'Analyzing' : 'Getting ready'}</p>
-              <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Watching your dancing…</h1>
+              <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Analyzing your dancing.</h1>
             </div>
             <p className="text-4xl font-extrabold">{pct}%</p>
           </div>
@@ -296,7 +306,7 @@ export default function AnalyzeClient() {
           <p className="px-1 text-sm text-muted">
             {progress
               ? `${progress.mediaS.toFixed(1)} s of ${progress.durationS.toFixed(1)} s · ${progress.moves} move${progress.moves === 1 ? '' : 's'} found so far`
-              : 'Loading the pose tracker…'}
+              : 'Loading the pose tracker.'}
           </p>
           <div className="relative overflow-hidden rounded-[1.25rem] bg-ink">
             <video ref={videoRef} muted playsInline className="block max-h-[60vh] w-full" />
@@ -305,7 +315,7 @@ export default function AnalyzeClient() {
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <p className="flex items-center gap-2 text-sm text-muted">
               <Icon name="info" size={16} className="shrink-0" />
-              It all happens in your browser. Keep this tab in front until it finishes.
+              Don’t close this tab till the analysis finishes.
             </p>
             <button onClick={() => abortRef.current?.abort()} className="btn btn-quiet btn-sm">Cancel</button>
           </div>
@@ -361,17 +371,18 @@ export default function AnalyzeClient() {
           {/* On a wide screen both columns stretch to the row, so the boxes end level. */}
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-stretch">
             {/* Analyze a clip: gold, like the reference's playful block. */}
-            <section id="upload" className="relative scroll-mt-24 overflow-hidden rounded-[2rem] bg-gold p-5 sm:p-7" aria-label="Analyze a clip">
+            <section id="upload" className="relative flex scroll-mt-24 flex-col overflow-hidden rounded-[2rem] bg-gold p-5 sm:p-7" aria-label="Analyze a clip">
               <span aria-hidden className="absolute -right-12 -top-16 h-48 w-48 rounded-full bg-surface/25" />
               <span aria-hidden className="absolute -bottom-20 -left-12 h-40 w-40 rounded-full bg-rose/25" />
-              <div className="relative space-y-5">
+              {/* When the column beside it is taller, the drop zone takes up the spare height. */}
+              <div className="relative flex flex-1 flex-col gap-5">
                 <div className="flex items-center gap-4">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface shadow-[0_6px_16px_rgba(42,34,36,0.12)]">
                     <Icon name="upload" size={24} />
                   </span>
                   <div>
                     <h2 className="font-display text-2xl font-extrabold leading-tight">Analyze a clip</h2>
-                    <p className="text-sm">Every leap, turn and balance in it, coached move by move.</p>
+                    <p className="text-sm">Upload a clip for me to analyze! I’ll provide technique-backed critiques and scoring.</p>
                   </div>
                 </div>
 
@@ -384,7 +395,7 @@ export default function AnalyzeClient() {
                     setDragging(false)
                     pickFile(e.dataTransfer.files?.[0] ?? null)
                   }}
-                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.5rem] border-2 border-dashed px-5 py-9 text-center transition-colors focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink ${
+                  className={`flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-[1.5rem] border-2 border-dashed px-5 py-9 text-center transition-colors focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink ${
                     dragging ? 'border-ink bg-surface/90' : 'border-ink/25 bg-surface/55 hover:bg-surface/75'
                   }`}
                 >
@@ -451,6 +462,13 @@ export default function AnalyzeClient() {
 
 function SaveStatus({ save, onRetry }: { save: SaveState; onRetry: () => void }) {
   switch (save.kind) {
+    case 'shrinking':
+      return (
+        <span className="chip bg-surface text-muted">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-muted border-t-transparent" />
+          Shrinking your video to save it… {Math.round(save.progress * 100)}%
+        </span>
+      )
     case 'saving':
       return (
         <span className="chip bg-surface text-muted">

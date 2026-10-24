@@ -41,6 +41,9 @@ const IS_DEV = process.env.NODE_ENV === 'development'
 const DEBUG_HZ = 5
 // Pose missing for longer than this counts as tracking lost (matches the detectors' trackingGapMs).
 const TRACKING_LOST_MS = 400
+// The feet out of the picture this long (MoveEngine.legsInView) and the dancer is asked to step
+// back: no move counts until the camera sees the legs that make it.
+const LEGS_OUT_MS = 1500
 
 type Stage = 'idle' | 'starting' | 'active' | 'summary' | 'error'
 
@@ -52,15 +55,15 @@ type ErrorKind = 'denied' | 'nocamera' | 'insecure' | 'init'
 const ERROR_COPY: Record<ErrorKind, { title: string; body: string }> = {
   denied: {
     title: 'Camera access was blocked',
-    body: 'Live coaching needs your camera to see your dancing. Click the camera icon in your browser’s address bar to allow access, then press Start again.',
+    body: 'NoLeftFeet needs your camera to see you dance. Click the camera icon in your browser’s address bar to allow access, then press Start again.',
   },
   nocamera: {
     title: 'No camera found',
-    body: 'We couldn’t find a camera on this device. Plug one in or try another device, then press Start again.',
+    body: 'We couldn’t find a camera on this device.',
   },
   insecure: {
     title: 'Camera needs a secure connection',
-    body: 'Browsers only allow camera access over https or on localhost. In development, open http://localhost:3000 on this computer, or the https address npm run dev:phone prints on a phone.',
+    body: 'Browsers only allow camera access over https or on localhost.',
   },
   init: {
     title: 'Could not start the pose tracker',
@@ -87,6 +90,7 @@ export default function LiveClient() {
   const rafRef = useRef<number>(0)
   const lastVideoTimeRef = useRef(-1)
   const lastPoseAtRef = useRef(0)
+  const legsOutSinceRef = useRef<number | null>(null)
   const fpsSamplesRef = useRef<number[]>([])
   const lastFpsLogRef = useRef(0)
   const lastDebugAtRef = useRef(0)
@@ -106,6 +110,7 @@ export default function LiveClient() {
   const [stage, setStage] = useState<Stage>('idle')
   const [errorKind, setErrorKind] = useState<ErrorKind>('init')
   const [noDancer, setNoDancer] = useState(false)
+  const [legsOut, setLegsOut] = useState(false)
   const [fps, setFps] = useState(0)
   const [tallies, setTallies] = useState<Record<MoveKind, number>>(NO_TALLIES)
   // Every rep's feedback, newest first, so a cue is still there to read after the next move.
@@ -218,6 +223,8 @@ export default function LiveClient() {
     setRecordCapped(false)
     setSummary(null)
     setNoDancer(false)
+    setLegsOut(false)
+    legsOutSinceRef.current = null
     setTallies(NO_TALLIES)
     setCues([])
     setDebug(null)
@@ -405,6 +412,13 @@ export default function LiveClient() {
             console.log(`[live] ${ev.log}${m ? ` | ${m}` : ''}`)
           }
         }
+        if (engine.legsInView) {
+          legsOutSinceRef.current = null
+          setLegsOut(false)
+        } else {
+          legsOutSinceRef.current ??= now
+          if (now - legsOutSinceRef.current > LEGS_OUT_MS) setLegsOut(true)
+        }
         if (IS_DEV) {
           // What was seen and deliberately not counted - a sashay, a hop in a turn, an arabesque
           // that was really a preparation. This is what to paste when a move is missed.
@@ -435,6 +449,10 @@ export default function LiveClient() {
         // baseline never bridges the dancer leaving and re-entering the frame.
         if (now - lastPoseAtRef.current > TRACKING_LOST_MS) engine.reset()
         if (now - lastPoseAtRef.current > 1000) setNoDancer(true)
+        // Frames with no pose at all count toward the step-back chip too: at the camera, setting it
+        // up, the tracker loses the dancer every few frames between the legs it guesses.
+        legsOutSinceRef.current ??= now
+        if (now - legsOutSinceRef.current > LEGS_OUT_MS) setLegsOut(true)
       }
 
       // FPS over the last 30 detections (dev only)
@@ -488,8 +506,9 @@ export default function LiveClient() {
   }
 
   return (
-    // Cream like a session's own page: the title on the page, the cards straight on it.
-    <div data-screen="cream" className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+    // Cream like a session's own page: the title on the page, the cards straight on it. Before a session,
+    // on a laptop or tablet, the column is as narrow as the start card's bold line (see below).
+    <div data-screen="cream" className={`mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-12 ${stage === 'idle' ? 'md:w-min' : ''}`}>
       <ScreenColor color="#F8F3DE" />
       {/* While dancing, a phone gives the title's room to the video. */}
       <header className={`${stage === 'active' ? 'hidden sm:flex' : 'flex'} flex-wrap items-end justify-between gap-3`}>
@@ -498,7 +517,7 @@ export default function LiveClient() {
           <h1 className="mt-1 font-display text-5xl font-extrabold leading-[0.95] tracking-tight">
             Live <span className="text-rose-deep">coaching</span>
           </h1>
-          <p className="mt-2 max-w-md text-muted">A cue after every leap, turn, kick and arabesque, then a summary of the whole session.</p>
+          <p className="mt-2 max-w-md text-muted">After live coaching, a session summary will be given.</p>
         </div>
         {showDebug && stage === 'active' && <span className="chip bg-surface text-muted">{fps} fps</span>}
       </header>
@@ -506,17 +525,18 @@ export default function LiveClient() {
       {/* Idle: explainer + start */}
       {stage === 'idle' && (
         <div className="card relative overflow-hidden p-6 sm:p-8">
-          <div className="relative z-10 max-w-md space-y-4">
-            <p className="text-lg font-semibold leading-snug">
-              Dance in front of your camera and get a cue after every leap, turn, kick and arabesque.
+          {/* On a laptop or tablet the bold line stays on one line and sets the card's width, so the white
+              space either side of it is equal. Everything else wraps to that width. */}
+          <div className="relative z-10 space-y-4">
+            <p className="text-lg font-semibold leading-snug md:whitespace-nowrap">
+              Dance in front of the camera and get technique-backed critiques!
             </p>
             <p className="text-muted">
-              Your camera turns on only while a session is running, and all the tracking happens right
-              here in your browser. When you stop, you get a summary of every move.
+              You are only filmed during live sessions.
             </p>
             <p className="flex items-center gap-2 text-sm text-muted">
               <Icon name="info" size={16} className="shrink-0" />
-              Stand back far enough that your whole body is visible, head to toe.
+              Ensure your whole body can be fully seen.
             </p>
             {recordSupported && (
               <button
@@ -530,9 +550,9 @@ export default function LiveClient() {
                   <span className={`h-5 w-5 rounded-full bg-surface transition-transform ${recordPref ? 'translate-x-5' : ''}`} />
                 </span>
                 <span>
-                  <span className="block font-bold">Record a highlight reel</span>
-                  <span className="block text-sm text-muted">
-                    Just your moves, cut together when you stop. It stays on this device unless you save the session.
+                  <span className="block font-bold">Record a highlight video</span>
+                  <span className="block text-pretty text-sm text-muted">
+                    A video composed of your moves will be created and shown in the session summary.
                   </span>
                 </span>
               </button>
@@ -542,7 +562,7 @@ export default function LiveClient() {
             <button onClick={startSession} className="btn btn-sun px-8 py-4 text-base">
               <Icon name="camera" size={20} /> Start
             </button>
-            <Mascot color="sun" width={150} look={-1} className="-mb-8 -mr-2 animate-bob" />
+            <Mascot color="sun" width={150} look={-1} className="-mb-8 animate-bob" />
           </div>
         </div>
       )}
@@ -576,11 +596,11 @@ export default function LiveClient() {
                 </span>
               ))
             ) : (
-              <span className="chip bg-surface text-muted">Ready when you are — dance!</span>
+              <span className="chip bg-surface text-muted">Ready when you are. Dance!</span>
             )}
           </div>
           {recording && (
-            <span className="chip shrink-0 self-center bg-blush text-berry" title="Recording for your highlight reel">
+            <span className="chip shrink-0 self-center bg-blush text-berry" title="Recording for your highlight video">
               <span className="h-2 w-2 animate-pulse rounded-full bg-berry" aria-hidden />
               Rec
             </span>
@@ -632,10 +652,10 @@ export default function LiveClient() {
                 </div>
               </div>
             )}
-            {noDancer && (
+            {(noDancer || legsOut) && (
               <div className="absolute inset-x-0 bottom-4 flex justify-center">
                 <span className="chip bg-sun px-4 py-2 text-sm font-bold">
-                  Step back — I can&rsquo;t see you
+                  {noDancer ? <>Step back. I can&rsquo;t see you</> : <>Step back. I can&rsquo;t see your feet</>}
                 </span>
               </div>
             )}
@@ -740,8 +760,8 @@ export default function LiveClient() {
 function Disclaimer() {
   return (
     <p className="text-xs text-muted">
-      Webcam form feedback is approximate and depends on lighting and camera angle.
-      It&rsquo;s a practice aid, not medical or safety advice.
+      Feedback is approximate and depends on lighting and camera angle. NoLeftFeet is a practice aid, not a
+      medical or safety guide. NoLeftFeet is not liable for any injuries.
     </p>
   )
 }

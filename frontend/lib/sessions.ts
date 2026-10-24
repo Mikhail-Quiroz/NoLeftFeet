@@ -92,6 +92,12 @@ export async function deleteSession(token: string, id: string): Promise<boolean>
   return res.ok
 }
 
+/** The signed-in account and everything saved in it, deleted for good (the backend's DELETE /account). */
+export async function deleteAccount(token: string): Promise<boolean> {
+  const res = await fetch(`${BACKEND}/account`, { method: 'DELETE', headers: auth(token) })
+  return res.ok
+}
+
 /**
  * Save a session the browser analysed: an upload (the original video) or a /live session (its
  * highlight reel, or no video when it was not recorded), with its report, a thumbnail and the

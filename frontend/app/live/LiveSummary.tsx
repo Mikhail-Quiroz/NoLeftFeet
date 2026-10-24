@@ -143,11 +143,11 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
       <div className="card flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
         <Mascot color="lilac" width={120} look={-1} mood="sleepy" />
         <div className="space-y-3">
-          <h2 className="font-display text-2xl font-extrabold">No moves counted this time</h2>
+          <h2 className="font-display text-2xl font-extrabold">I could not identify any moves.</h2>
           <p className="text-muted">
-            I count split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
+            I can coach split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
             pirouettes, second turns, changing-spot second turns, chaîné and piqué turns; front and side battements, fan
-            kicks and illusions; arabesques and straight jumps, with your whole body in frame, head to toe.
+            kicks and illusions; arabesques and straight jumps.
           </p>
           <button onClick={onDone} className="btn btn-sun">
             <Icon name="camera" size={18} /> Start a new session
@@ -187,7 +187,7 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
               download={`live-highlights-${data.startedAt.toISOString().slice(0, 10)}.${extensionFor(reel.reel.type)}`}
               className="btn btn-outline"
             >
-              Download reel
+              Download highlight video
             </a>
           )}
           <button onClick={onDone} className="btn btn-quiet">New session</button>
@@ -201,9 +201,9 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
       {reel.kind === 'cutting' && (
         <section className="card grid items-center gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-6" aria-live="polite">
           <div className="space-y-3">
-            <p className="eyebrow">Highlight reel</p>
-            <p className="font-display text-2xl font-extrabold">Cutting out the in-between…</p>
-            <p className="text-muted">Only your moves go in, each with its run-up and its finish.</p>
+            <p className="eyebrow">Highlight video</p>
+            <p className="font-display text-2xl font-extrabold">Cutting out time in between moves…</p>
+            <p className="text-muted">Only your moves are added to the highlight video.</p>
             <div className="h-3 overflow-hidden rounded-full bg-sunken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(reel.progress * 100)}>
               <div className="h-full rounded-full bg-sun transition-[width]" style={{ width: `${Math.round(reel.progress * 100)}%` }} />
             </div>
@@ -215,20 +215,21 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
       {reel.kind === 'none' && !data.type && (
         <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
-          This session wasn&rsquo;t recorded, so there&rsquo;s no highlight reel. Switch on &ldquo;Record a highlight
-          reel&rdquo; before you start to get one.
+          This session was not recorded so there&rsquo;s no highlight video. Turn on &ldquo;Record a highlight
+          video&rdquo; before starting to get one.
         </p>
       )}
       {reel.kind === 'failed' && (
         <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
-          The highlight reel couldn&rsquo;t be made in this browser. Your summary is all here.
+          While the highlight video couldn&rsquo;t be recorded, the session summary was still created.
         </p>
       )}
       {data.capped && reel.kind === 'ready' && (
         <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
-          Recording stops after {RECORD_LIMIT_MS / 60_000} minutes, so moves after that are listed but not in the reel.
+          The highlight video stops recording after {RECORD_LIMIT_MS / 60_000} minutes, so moves after that are analyzed but
+          not in the video.
         </p>
       )}
 

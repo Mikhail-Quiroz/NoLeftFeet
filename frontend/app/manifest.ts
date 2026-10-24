@@ -6,9 +6,9 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'Dance Platform',
-    short_name: 'Dance',
-    description: 'Technique feedback for your leaps, turns and balances',
+    name: 'NoLeftFeet',
+    short_name: 'NoLeftFeet',
+    description: 'Technique-based coaching for your leaps, turns, and balances. Upload videos or analyze live.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

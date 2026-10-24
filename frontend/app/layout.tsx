@@ -16,12 +16,12 @@ const sans = Plus_Jakarta_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'Dance Platform',
-  description: 'Technique feedback for your leaps, turns and balances',
-  applicationName: 'Dance Platform',
+  title: 'NoLeftFeet',
+  description: 'Technique-based coaching for your leaps, turns, and balances. Upload videos or analyze live.',
+  applicationName: 'NoLeftFeet',
   // Added to an iPhone's home screen it opens full screen, like an app (app/manifest.ts does the same
   // for Android and desktops).
-  appleWebApp: { capable: true, title: 'Dance', statusBarStyle: 'default' },
+  appleWebApp: { capable: true, title: 'NoLeftFeet', statusBarStyle: 'default' },
   formatDetection: { telephone: false },
 }
 

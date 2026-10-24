@@ -109,7 +109,7 @@ export default function SessionPage() {
       {confirmDelete && (
         <ConfirmModal
           title="Delete session?"
-          body="This permanently deletes the session, its video and its coaching. It can't be undone."
+          body="This permanently deletes the session including the analyzed video + coaching. Deletion cannot be undone."
           confirm="Delete"
           busy={deleting}
           onConfirm={handleDelete}

@@ -14,7 +14,19 @@ interface ScoreConfigEntry {
 const SCORE_CONFIG: Record<string, ScoreConfigEntry> = thresholds.score_config
 const METRIC_TO_CUE: Record<string, string> = thresholds.metric_to_cue
 const CUE_PRIORITY: string[] = thresholds.cue_priority
-const CUES: Record<string, { cue: string; why: string; drill: string }> = cuesData
+
+interface CueText { cue: string; why: string; drill: string }
+/** A cue, and the moves it is worded differently for (a switch leap's back leg, an arabesque's chest). */
+interface CueEntry extends CueText { moves?: Record<string, Partial<CueText>> }
+const CUES: Record<string, CueEntry> = cuesData
+
+/** A cue's words for one move: its own wording where cues.json gives that move one, else the shared one. */
+export function cueText(cueId: string, move?: string): CueText | null {
+  const entry = CUES[cueId]
+  if (!entry) return null
+  const own = move ? entry.moves?.[move] : undefined
+  return { cue: own?.cue ?? entry.cue, why: own?.why ?? entry.why, drill: own?.drill ?? entry.drill }
+}
 
 const NEEDS_IMPROVEMENT_THRESHOLD = 80
 
@@ -70,7 +82,7 @@ export function cuePriority(cueId: string): number {
  * top entry — same algorithm as build_move_feedback, but "top cue per rep" (singular) per
  * the ROADMAP, vs. the upload pipeline's top 3.
  */
-export function selectTopCue(metrics: Record<string, number | null | undefined>): TopCue | null {
+export function selectTopCue(metrics: Record<string, number | null | undefined>, move?: string): TopCue | null {
   const cueScores = new Map<string, number>()
 
   for (const [metricKey, config] of Object.entries(SCORE_CONFIG)) {
@@ -99,13 +111,13 @@ export function selectTopCue(metrics: Record<string, number | null | undefined>)
 
   if (candidates.length === 0) return null
   const [cueId, score] = candidates[0]
-  const entry = CUES[cueId]
+  const entry = cueText(cueId, move)
   if (!entry) return null
   const also = candidates
     .slice(1)
     .filter(([id]) => CUES[id])
     .slice(0, MAX_ALSO)
-    .map(([id, s]) => ({ cueId: id, cue: CUES[id].cue, score: s }))
+    .map(([id, s]) => ({ cueId: id, cue: cueText(id, move)!.cue, score: s }))
   return { cueId, cue: entry.cue, why: entry.why, drill: entry.drill, score, also }
 }
 
@@ -170,8 +182,8 @@ export type RepFeedback = CorrectionFeedback | PraiseFeedback | UnassessableFeed
  * Praise names the metric the dancer scored HIGHEST on, so it says something specific
  * about the rep rather than a generic well-done.
  */
-export function selectFeedback(metrics: Record<string, number | null | undefined>): RepFeedback {
-  const correction = selectTopCue(metrics)
+export function selectFeedback(metrics: Record<string, number | null | undefined>, move?: string): RepFeedback {
+  const correction = selectTopCue(metrics, move)
   if (correction) return { kind: 'correction', ...correction }
 
   const scored: Array<{ metric: string; score: number }> = []
@@ -201,7 +213,7 @@ export function selectFeedback(metrics: Record<string, number | null | undefined
   const mean = Math.round(scored.reduce((a, s) => a + s.score, 0) / scored.length)
 
   const cueId = METRIC_TO_PRAISE[best.metric] ?? PRAISE_FALLBACK
-  const entry = CUES[cueId] ?? CUES[PRAISE_FALLBACK]
+  const entry = cueText(cueId, move) ?? cueText(PRAISE_FALLBACK, move)
   if (!entry) return { kind: 'unassessable' }
 
   return {
