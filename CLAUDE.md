@@ -430,6 +430,11 @@ Next.js **16** + React 19 + Tailwind **4** (CSS-first, no tailwind.config.js). *
 - `middleware.ts`: protects `/analyze`, `/diary`, `/session/*`, `/live`; uses `getUser()` not `getSession()`
 - `lib/supabase.ts`: browser client (`createBrowserClient`)
 - `lib/supabase-server.ts`: server client (`createServerClient` with cookies)
+- `app/auth/confirm/route.ts`: where the sign-up email's link lands. In Supabase, the "Confirm signup" template's link is
+  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`, not `{{ .ConfirmationURL }}`. The route
+  confirms the address with `verifyOtp`, signs the user in on whatever device opened the link, and the gate sends them
+  to `/welcome`. The link stays on the sender's domain: iCloud filtered the email (Resend said "Delivered") while it
+  pointed at supabase.co. Emails go out through Resend's SMTP as `noreply@noleftfeet.com`.
 
 **Env vars**:
 - Frontend: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_BACKEND_URL`, `NEXT_PUBLIC_LOCAL_MODE` → `frontend/.env.local`
