@@ -192,3 +192,22 @@ describe('selectFeedback — praise cannot be bought by hiding a metric', () => 
     expect(fb.kind).toBe('correction')
   })
 })
+
+describe('a cue worded for one move', () => {
+  it("a switch leap's dropped back leg gets the switch's own advice; a split leap gets the plié advice", () => {
+    const sw = selectFeedback({ leap_back_leg_drop: 40 }, 'switch')
+    const split = selectFeedback({ leap_back_leg_drop: 40 }, 'split')
+    expect(sw.kind === 'correction' && sw.cueId).toBe('level_the_leap')
+    expect(sw.kind === 'correction' && sw.cue).toMatch(/switching leg/)
+    expect(split.kind === 'correction' && split.cue).toMatch(/plié/)
+    // The why and the drill are shared.
+    expect(sw.kind === 'correction' && sw.why).toBe(split.kind === 'correction' && split.why)
+  })
+
+  it('a leaning chest names the move it was in', () => {
+    const ara = selectFeedback({ arabesque_chest: 40 }, 'arabesque')
+    const leap = selectFeedback({ torso_uprightness: 40 }, 'split')
+    expect(ara.kind === 'correction' && ara.why).toMatch(/arabesque/)
+    expect(leap.kind === 'correction' && leap.why).toMatch(/leap/)
+  })
+})

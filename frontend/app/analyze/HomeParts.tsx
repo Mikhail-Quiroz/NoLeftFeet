@@ -92,7 +92,7 @@ export function LatestSession({ session, loading }: { session: SessionSummary | 
         ) : !session ? (
           <div className="mt-3 flex items-center gap-4">
             <Mascot color="olive" width={84} mood="sleepy" />
-            <p className="text-teal-soft">Your sessions will show up here: every upload, and every Live session you save.</p>
+            <p className="text-teal-soft">Your saved sessions will show up here.</p>
           </div>
         ) : (
           <div className="mt-4 flex items-center gap-4">
@@ -123,7 +123,7 @@ export function CoachedMoves() {
     <section className="rounded-[var(--radius-card)] bg-sage p-5 sm:p-6">
       <h2 className="font-display text-xl font-extrabold">Moves I can coach</h2>
       <p className="mt-1 text-sm text-muted">
-        Each one checked against real footage. I spot them myself, so there&rsquo;s no need to tell me what&rsquo;s in the clip.
+        I can identify and analyze the following moves.
       </p>
       {COACHED_MOVES.map((g) => (
         <div key={g.family} className="mt-4">
@@ -144,14 +144,13 @@ export function CoachedMoves() {
 export function Tips({ className = '' }: { className?: string }) {
   return (
     <section className={`rounded-[var(--radius-card)] bg-rose-soft p-5 sm:p-6 ${className}`}>
-      <h2 className="font-display text-xl font-extrabold">For the best read</h2>
+      <h2 className="font-display text-xl font-extrabold">For the best critiques</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {[
-          'Your whole body in frame, head to toe, the whole time',
+          'Keep your whole body in frame',
           'One dancer and a steady camera',
-          'Film leaps side-on, and turns and russians from the front',
-          'Film front battements side-on, and side battements and fan kicks from the front',
-          'Keep filming for a second after your last move',
+          'As our pose tracker is limited, face the side for leaps, arabesques and front battements. Face the front for tilts, russians and everything else.',
+          'Keep filming for at least 1 second after your last move.',
         ].map((t) => (
           <li key={t} className="flex items-start gap-2">
             <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface text-rose-deep">

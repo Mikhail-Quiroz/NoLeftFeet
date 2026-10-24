@@ -78,8 +78,10 @@ export default function Results({
     v.currentTime = Math.max(0, s - 0.3)
     v.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
+  // A move picked on the score chart opens its scoring, closing whichever was open before; the
+  // folds are otherwise closed until the dancer opens one.
   const showMove = (i: number) => {
-    setOpen((o) => new Set(o).add(i))
+    setOpen(new Set([i]))
     requestAnimationFrame(() => document.getElementById(`move-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
   }
   const toggle = (i: number) => setOpen((o) => {
@@ -98,12 +100,12 @@ export default function Results({
         <div className="card p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
           <Mascot color="lilac" width={120} look={-1} mood="oops" />
           <div className="space-y-2">
-            <h2 className="font-display text-2xl font-extrabold">I couldn&rsquo;t spot a move I know</h2>
+            <h2 className="font-display text-2xl font-extrabold">I could not identify any moves.</h2>
             <p className="text-muted">
-              I coach split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
+              I can coach split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
               pirouettes, second turns, changing-spot second turns, chaîné and piqué turns; front and side battements, fan
-              kicks and illusions; arabesques and straight jumps. Check that your whole body stays in frame, head to toe,
-              and that the clip keeps going for a second after your last move.
+              kicks and illusions; arabesques and straight jumps. Make sure your whole body stays in frame and that the
+              clip keeps going for a second after your last move.
             </p>
           </div>
         </div>
@@ -121,8 +123,7 @@ export default function Results({
       {report.legacy && (
         <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
-          This session was analyzed by the old detector, before uploads used the live coaching engine.
-          Upload the clip again for the new feedback.
+          This session was analyzed by an outdated detector. Upload the clip again for more accurate feedback.
         </p>
       )}
 
@@ -153,7 +154,7 @@ export default function Results({
 
       <section className="space-y-3" aria-label="Every move">
         <div className="flex items-end justify-between px-1">
-          <h2 className="font-display text-2xl font-extrabold">Move by move</h2>
+          <h2 className="font-display text-2xl font-extrabold">Individual move scores.</h2>
           <p className="text-sm text-muted">{report.moves.length} move{report.moves.length === 1 ? '' : 's'}</p>
         </div>
         {report.moves.map((m, i) => (
@@ -183,7 +184,7 @@ function Summary({ report }: { report: SessionReport }) {
               <span className="ml-1 mt-2 text-2xl text-muted sm:text-3xl">/100</span>
             </p>
             <p className="mt-3 font-bold">Technique score</p>
-            {report.overall_score === null && <p className="text-sm text-muted">Nothing here had a shape to score</p>}
+            {report.overall_score === null && <p className="text-sm text-muted">I could not score any of these moves.</p>}
           </div>
         </div>
         <div className="grid grid-cols-3 gap-3">
@@ -225,7 +226,7 @@ function FocusCard({ report, onSeek }: { report: SessionReport; onSeek: (s: numb
       ) : (
         <div className="flex items-center gap-3">
           <Mascot width={64} mood="wink" />
-          <p className="font-display text-xl font-extrabold leading-snug">Nothing to correct. Lovely.</p>
+          <p className="font-display text-xl font-extrabold leading-snug">Nothing to correct. Keep it up!</p>
         </div>
       )}
     </div>
@@ -243,10 +244,9 @@ function StrongestCard({ report }: { report: SessionReport }) {
           {report.strongest.score !== undefined && (
             <p className="text-sm text-ink/80">Scored {report.strongest.score}/100 on average</p>
           )}
-          <Icon name="sparkle" size={28} className="mt-auto text-olive-deep" />
         </>
       ) : (
-        <p className="text-sm text-ink/80">Nothing could be measured closely enough to pick a strength.</p>
+        <p className="text-sm text-ink/80">I could not score any of these moves.</p>
       )}
     </div>
   )
@@ -378,12 +378,12 @@ function ScoreLine({ moves, families, onPick }: {
       <div>
         <h2 className="font-display text-xl font-extrabold">Score per move</h2>
         <p className="text-sm text-muted">
-          Each scored move in order. Tap one to watch it.
+          View each move&rsquo;s score. Tap the score to get more info.
           {unscored > 0 && ` ${unscored} more counted without a score.`}
         </p>
       </div>
       {pts.length === 0 ? (
-        <p className="rounded-2xl bg-sunken px-4 py-6 text-center text-sm text-muted">No move here had a shape to score.</p>
+        <p className="rounded-2xl bg-sunken px-4 py-6 text-center text-sm text-muted">I could not score any of these moves.</p>
       ) : (
         <div
           ref={boxRef}
@@ -502,7 +502,7 @@ function MoveCard({ index, move, open, onToggle, onSeek }: {
       {metrics.length > 0 && (
         <div className="mt-3 border-t border-line pt-3 sm:ml-[3.75rem]">
           <button onClick={onToggle} className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-ink" aria-expanded={open}>
-            How it was scored
+            Specific scoring.
             <Icon name="chevronDown" size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
           {open && (
@@ -549,7 +549,7 @@ export function Feedback({ fb, drill = true }: { fb: RepFeedback; drill?: boolea
           )}
           {fb.also.length > 0 && (
             <div className="pt-1">
-              <p className="eyebrow">Also</p>
+              <p className="eyebrow">Other corrections</p>
               <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm">
                 {fb.also.map((a) => <li key={a.cueId}>{a.cue}</li>)}
               </ul>
@@ -577,8 +577,8 @@ export function Feedback({ fb, drill = true }: { fb: RepFeedback; drill?: boolea
       // would be a claim nothing supports.
       return (
         <p className="text-sm text-muted">
-          Counted, but the key moment was too blurred or too quick for the camera to judge. Brighter
-          light helps, and so does keeping your whole body in frame.
+          Counted, but this move was too blurry or too quick for me to judge. Try brighter light and keep your whole
+          body in frame.
         </p>
       )
   }

@@ -58,7 +58,7 @@ export default function SessionsClient() {
       {confirmAll && (
         <ConfirmModal
           title="Delete every session?"
-          body="This permanently deletes all your sessions, their videos and their coaching. It can't be undone."
+          body="This permanently deletes all sessions, their videos and their coaching. It can't be undone."
           confirm="Delete all"
           busy={busy}
           onConfirm={deleteAll}
@@ -152,7 +152,7 @@ export function EmptySessions() {
       <Mascot color="teal" width={120} look={1} mood="sleepy" />
       <div>
         <p className="font-display text-2xl font-extrabold">Nothing here yet</p>
-        <p className="mt-1 text-muted">Upload a clip, or save a Live session, and its coaching will be kept here.</p>
+        <p className="mt-1 text-muted">Coached clips and saved Live sessions will appear here.</p>
       </div>
       <Link href="/analyze" className="btn btn-sun">
         <Icon name="upload" size={18} /> Upload a video

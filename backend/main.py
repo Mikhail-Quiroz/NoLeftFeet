@@ -10,7 +10,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import settings
-from routers import health, analyze, jobs, sessions
+from routers import health, jobs, sessions, account
+
+# The older server-side analysis (POST /analyze) needs OpenCV and the pose model, which only a
+# development machine has: a deployed backend installs requirements.txt alone, and the app itself
+# analyzes in the browser. Without them that route is left out instead of the server not starting.
+try:
+    from routers import analyze
+except ImportError:
+    analyze = None
 
 app = FastAPI(title="Dance Platform API", version="0.1.0")
 
@@ -29,6 +37,8 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
-app.include_router(analyze.router)
+if analyze is not None:
+    app.include_router(analyze.router)
 app.include_router(jobs.router)
 app.include_router(sessions.router)
+app.include_router(account.router)

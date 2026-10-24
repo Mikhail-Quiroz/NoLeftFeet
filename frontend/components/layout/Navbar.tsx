@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase'
-import { LOCAL_MODE } from '@/lib/local-mode'
+import { LOCAL_MODE, LOCAL_TOKEN } from '@/lib/local-mode'
+import { deleteAccount } from '@/lib/sessions'
+import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon, { type IconName } from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
 
@@ -25,6 +27,9 @@ export default function Navbar({ email }: NavbarProps) {
   const router = useRouter()
   const pathname = usePathname() ?? ''
   const [menuOpen, setMenuOpen] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteFailed, setDeleteFailed] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -50,15 +55,50 @@ export default function Navbar({ email }: NavbarProps) {
     router.refresh()
   }
 
+  // The App Store requires that an account made in the app can be deleted in it. The backend deletes
+  // every session and file, then the account; this device is then signed out.
+  const handleDeleteAccount = async () => {
+    setDeleting(true)
+    setDeleteFailed(false)
+    try {
+      const token = LOCAL_MODE ? LOCAL_TOKEN : (await createClient().auth.getSession()).data.session?.access_token
+      if (!token || !(await deleteAccount(token))) throw new Error('not deleted')
+      // The account is gone on the server, so only this device's sign-in is left to clear.
+      if (!LOCAL_MODE) await createClient().auth.signOut({ scope: 'local' })
+      setConfirmDelete(false)
+      router.push('/auth?deleted=1')
+      router.refresh()
+    } catch {
+      setDeleteFailed(true)
+    }
+    setDeleting(false)
+  }
+
   const initial = (email ?? '?').trim().charAt(0).toUpperCase()
 
   return (
     <>
+      {confirmDelete && (
+        <ConfirmModal
+          title="Delete your account?"
+          body={deleteFailed
+            ? 'Your account could not be deleted. Check your connection and try again.'
+            : 'This permanently deletes your account including all sessions, analyzed videos + coaching. Deletion cannot be undone.'}
+          confirm="Delete account"
+          busy={deleting}
+          onConfirm={handleDeleteAccount}
+          onCancel={() => {
+            if (deleting) return
+            setConfirmDelete(false)
+            setDeleteFailed(false)
+          }}
+        />
+      )}
       <header className="px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))]">
         <nav className="max-w-5xl mx-auto flex items-center justify-between gap-4">
-          <Link href={email ? '/analyze' : '/'} className="flex items-center gap-2.5 group" aria-label="Dance Platform home">
+          <Link href={email ? '/analyze' : '/'} className="flex items-center gap-2.5 group" aria-label="NoLeftFeet home">
             <Mascot width={40} className="transition-transform group-hover:-translate-y-0.5" />
-            <span className="font-display text-xl font-extrabold tracking-tight">Dance Platform</span>
+            <span className="font-display text-xl font-extrabold tracking-tight">NoLeftFeet</span>
           </Link>
 
           {email && (
@@ -96,12 +136,30 @@ export default function Navbar({ email }: NavbarProps) {
                 {menuOpen && (
                   <div className="absolute right-0 mt-2 w-60 card p-2 shadow-[0_12px_32px_rgba(30,28,25,0.14)] z-50">
                     <p className="px-3 py-2 text-xs text-muted truncate">{email}</p>
+                    <Link
+                      href="/privacy"
+                      onClick={() => setMenuOpen(false)}
+                      className="w-full flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold hover:bg-sunken transition-colors"
+                    >
+                      <Icon name="info" size={18} />
+                      Privacy policy
+                    </Link>
                     <button
                       onClick={handleSignOut}
                       className="w-full flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold hover:bg-sunken transition-colors"
                     >
                       <Icon name="logout" size={18} />
                       Sign out
+                    </button>
+                    <button
+                      onClick={() => {
+                        setMenuOpen(false)
+                        setConfirmDelete(true)
+                      }}
+                      className="w-full flex items-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold text-berry hover:bg-blush transition-colors"
+                    >
+                      <Icon name="trash" size={18} />
+                      Delete account
                     </button>
                   </div>
                 )}

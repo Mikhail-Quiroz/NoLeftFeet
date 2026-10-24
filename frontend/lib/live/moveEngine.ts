@@ -22,6 +22,9 @@
 //  - An illusion is the body tipped over and a leg thrown up past vertical (IllusionDetector) while
 //    the turn detector sees at least half a turn: the turn, any arabesque and any kick in it are
 //    the illusion's, not moves of their own.
+//  - Nothing counts that the camera never saw the legs of: a dancer at the camera setting it up,
+//    head and feet out of the picture, is drawn by the pose model as a small whole body, and its
+//    guessed legs jump and kick (see MoveEngineConfig.unseenFeetVis).
 //
 // Holding an event costs a fraction of a second of latency and is what makes these vetoes
 // possible at all: the arabesque about to become a take-off cannot be known on its first frame.
@@ -33,6 +36,7 @@ import { KickDetector, type KickEvent } from './kickDetector'
 import { IllusionDetector, type IllusionShape } from './illusionDetector'
 import { classifyJump, hasEntryTurn, type JumpContext, type JumpVerdict } from './jumpType'
 import { jumpMetrics } from './jumpMetrics'
+import { FOOT_POINTS, median } from './geometry'
 
 export type MoveKind =
   | 'jump' | 'split' | 'switch' | 'calypso' | 'russian' | 'leapUnsure'
@@ -99,6 +103,22 @@ export interface MoveEngineConfig {
    * (see pushFrame), and the detectors measure critique angles in true proportions from there.
    */
   aspect: number
+  /**
+   * A move counts only if the camera saw the legs that made it. Over the move and 300 ms either
+   * side, the median of how sure the pose model is that it sees the feet (ankles, heels and toes,
+   * averaged) must reach `unseenFeetVis`. Below `hiddenFeetVis` the model may be drawing legs it
+   * cannot see, and its own 3-D legs then give it away: hip to knee to ankle, the two legs
+   * averaged, they come out shorter than `hiddenLegM` metres.
+   *
+   * In the blind test's camera setup the dancer leant over the phone with head and feet out of the
+   * picture, and the model drew a small whole body over the shirt and shorts. The four moves it
+   * invented there read feet 0.51-0.67 and legs 0.48-0.56 m. Of 1,696 real moves (three readers,
+   * native and 15 fps) none read feet under 0.71; the closest to both limits, an illusion, read feet
+   * 0.76 and legs 0.62 m.
+   */
+  unseenFeetVis: number
+  hiddenFeetVis: number
+  hiddenLegM: number
 }
 
 /**
@@ -124,6 +144,26 @@ export const DEFAULT_ENGINE_CONFIG: MoveEngineConfig = {
   illusionWaitMs: 1200,
   // /live asks the camera for 1280x720, and every reference clip is 1280x720.
   aspect: 16 / 9,
+  unseenFeetVis: 0.5,
+  hiddenFeetVis: 0.7,
+  hiddenLegM: 0.59,
+}
+
+/** A move's legs are judged over the move and this long either side. */
+const LEGS_MARGIN_MS = 300
+/** How long the engine keeps its readings of the legs: longer than any one move. */
+const LEG_READINGS_MS = 60_000
+/** MoveEngine.legsInView judges the legs over this much of the latest footage. */
+const LEGS_IN_VIEW_MS = 500
+const FEET: readonly number[] = [...FOOT_POINTS.L, ...FOOT_POINTS.R]
+
+/** What the camera saw of the legs on one frame (see MoveEngineConfig.unseenFeetVis). */
+interface LegReading {
+  t: number
+  /** The pose model's visibility of the ankles, heels and toes, averaged. */
+  feet: number
+  /** The model's 3-D legs, hip to knee to ankle, the two averaged, in metres; NaN without world landmarks. */
+  legM: number
 }
 
 interface Pending {
@@ -159,6 +199,8 @@ export class MoveEngine {
   /** Every turn sequence the detector closed recently, before arbitration: [start, end, rotation]. */
   private closedTurns: Array<{ startMs: number; endMs: number; rotationDeg: number }> = []
   private lastTurnEndMs = -Infinity
+  /** The last minute of what the camera saw of the legs, a reading per frame. */
+  private legReadings: LegReading[] = []
   /** Everything that was detected and then dropped, for the dev log. */
   readonly dropped: string[] = []
 
@@ -200,6 +242,7 @@ export class MoveEngine {
   }
 
   pushFrame(lm: NormalizedLandmark[], tMs: number, world?: Landmark[]): MoveEvent[] {
+    this.readLegs(lm, tMs, world)
     // The picture as it would sit in a 16:9 frame of the same height: x rescaled, y unchanged.
     // World landmarks are in metres and need nothing. The identity on 16:9 footage.
     if (this.xScale !== 1) lm = lm.map((p) => ({ ...p, x: p.x * this.xScale }))
@@ -242,6 +285,49 @@ export class MoveEngine {
 
     this.release(tMs, out)
     return out
+  }
+
+  private readLegs(lm: NormalizedLandmark[], tMs: number, world?: Landmark[]): void {
+    const feet = FEET.reduce((s, id) => s + (lm[id]?.visibility ?? 0), 0) / FEET.length
+    const len = (a: number, b: number) => Math.hypot(world![a].x - world![b].x, world![a].y - world![b].y, world![a].z - world![b].z)
+    const legM = world && world.length > 28 ? (len(23, 25) + len(25, 27) + len(24, 26) + len(26, 28)) / 2 : NaN
+    this.legReadings.push({ t: tMs, feet, legM })
+    while (tMs - this.legReadings[0].t > LEG_READINGS_MS) this.legReadings.shift()
+  }
+
+  /** Why these frames don't show the dancer's legs, or null if they do (see MoveEngineConfig.unseenFeetVis). */
+  private legsUnseen(readings: LegReading[]): string | null {
+    if (!readings.length) return null
+    const feet = median(readings.map((r) => r.feet))
+    if (feet < this.cfg.unseenFeetVis) return `the feet were out of the picture (visibility ${feet.toFixed(2)})`
+    const legs = readings.map((r) => r.legM).filter(Number.isFinite)
+    const legM = legs.length ? median(legs) : Infinity
+    if (feet < this.cfg.hiddenFeetVis && legM < this.cfg.hiddenLegM) {
+      return `the legs were out of the picture (feet visibility ${feet.toFixed(2)}, legs ${legM.toFixed(2)} m)`
+    }
+    return null
+  }
+
+  /**
+   * Whether the camera has seen the dancer's legs over the last half second, by the test every
+   * move must pass. LiveClient asks the dancer to step back while it is false.
+   */
+  get legsInView(): boolean {
+    const r = this.legReadings
+    if (!r.length) return true
+    const since = r[r.length - 1].t - LEGS_IN_VIEW_MS
+    let i = r.length - 1
+    while (i > 0 && r[i - 1].t > since) i--
+    return this.legsUnseen(r.slice(i)) === null
+  }
+
+  /** A decided move goes out, unless the camera never saw the legs that made it. */
+  private emit(ev: MoveEvent, tMs: number, out: MoveEvent[]): void {
+    const from = ev.startMs - LEGS_MARGIN_MS
+    const to = ev.endMs + LEGS_MARGIN_MS
+    const unseen = this.legsUnseen(this.legReadings.filter((r) => r.t >= from && r.t <= to))
+    if (unseen) this.drop(tMs, `${ev.move} not counted: ${unseen}`)
+    else out.push(ev)
   }
 
   private addTurn(r: TurnEvent, tMs: number): void {
@@ -309,7 +395,7 @@ export class MoveEngine {
     // While the body is tipped over, or an illusion's shape waits on its turn, a "flight" may be
     // the hips lifting in the illusion: it waits too.
     const held = this.illusion.inverted || this.pending.some((p) => p.kind === 'illusion')
-    ;(held ? (ev: MoveEvent) => this.pending.push({ kind: 'jump', releaseAt: tMs, ev }) : (ev: MoveEvent) => out.push(ev))({
+    ;(held ? (ev: MoveEvent) => this.pending.push({ kind: 'jump', releaseAt: tMs, ev }) : (ev: MoveEvent) => this.emit(ev, tMs, out))({
       move,
       tMs,
       startMs: j.takeoffMs,
@@ -415,7 +501,7 @@ export class MoveEngine {
         if (this.illusions.length > 6) this.illusions.shift()
         p.ev.tMs = tMs
         p.ev.log += `, turned ${turned.toFixed(0)}`
-        out.push(p.ev)
+        this.emit(p.ev, tMs, out)
       } else {
         this.drop(tMs, `${p.ev.log} but turned only ${turned.toFixed(0)} degrees: not an illusion`)
       }
@@ -433,7 +519,7 @@ export class MoveEngine {
         continue
       }
       if (this.illusion.inverted || undecided.some((u) => inside(u.ev))) { keep.push(p); continue }
-      if (p.kind === 'jump') { p.ev.tMs = tMs; out.push(p.ev); continue }
+      if (p.kind === 'jump') { p.ev.tMs = tMs; this.emit(p.ev, tMs, out); continue }
       if (p.kind === 'arabesque') {
         // A take-off or a turn starting during the hold means the leg was a preparation.
         if (flying || this.turn.isActive(this.cfg.vetoTurnMinDeg)) {
@@ -442,7 +528,7 @@ export class MoveEngine {
         }
         // A kick higher than any arabesque is under way: wait to see which way it went.
         if (this.kick.highKick) { keep.push(p); continue }
-        if (tMs >= p.releaseAt) { p.ev.tMs = tMs; out.push(p.ev) } else keep.push(p)
+        if (tMs >= p.releaseAt) { p.ev.tMs = tMs; this.emit(p.ev, tMs, out) } else keep.push(p)
         continue
       }
       // Turns and kicks wait until no flight is under way: a rotation that started in the air
@@ -457,7 +543,7 @@ export class MoveEngine {
           f.takeoffMs <= p.ev.endMs && f.landingMs >= p.ev.startMs)
         if (inTurn) this.drop(tMs, `${p.ev.move} inside a turn dropped`)
         else if (leap) this.drop(tMs, `${p.ev.move} inside a ${leap.move} dropped`)
-        else { p.ev.tMs = tMs; out.push(p.ev) }
+        else { p.ev.tMs = tMs; this.emit(p.ev, tMs, out) }
         continue
       }
       const m = this.cfg.turnInFlightMarginMs
@@ -486,7 +572,7 @@ export class MoveEngine {
         continue
       }
       p.ev.tMs = tMs
-      out.push(p.ev)
+      this.emit(p.ev, tMs, out)
     }
     this.pending = keep
   }

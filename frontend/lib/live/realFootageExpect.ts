@@ -323,9 +323,7 @@ export const BLIND_SCORE: Record<string, { named: number; extra: number; why: st
   'python blind 1': { named: 9, extra: 1, why: 'the split leap, danced facing the camera with the chest open, reads as a russian (a straddle held square to the camera)' },
   'browserGpu blind 1': { named: 9, extra: 1, why: 'the split leap, danced facing the camera with the chest open, reads as a russian (a straddle held square to the camera)' },
   'browserCpu blind 1': { named: 8, extra: 1, why: 'the split leap, danced facing the camera with the chest open, reads as a russian (a straddle held square to the camera); the illusion is not found on this reader (the Python and GPU readers find it)' },
-  'browserCpu blind 2': { named: 10, extra: 3, why: 'two jumps and a side battement read during the camera setup, the dancer up against the lens with the legs out of the picture' },
   'browserCpu blind 3': { named: 8, extra: 1, why: 'the illusion is not found on this reader, and the split leap after a chassé reads as a switch leap' },
-  'browserGpu blind 2': { named: 10, extra: 1, why: 'a jump read during the camera setup, the dancer up against the lens with the legs out of the picture' },
   'browserGpu blind 3': { named: 10, extra: 1, why: 'a 300-degree turn in 0.4 s after the switch leap: the tracker swapping left and right' },
 }
 

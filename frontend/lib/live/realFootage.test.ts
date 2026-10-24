@@ -125,6 +125,20 @@ for (const [set, root] of Object.entries(FIXTURE_SETS) as Array<[FixtureSet, str
   })
 }
 
+// Blind 2 opens on the dancer setting the camera up: leaning over the phone, head and feet out of the
+// picture. The pose model drew a small whole body over the shirt and shorts, and the browser readers
+// counted its guessed legs as two jumps and a side battement (MoveEngineConfig.unseenFeetVis).
+describe.skipIf(loadFolder('blind').length === 0)('real footage — the camera setup', () => {
+  for (const [set, root] of Object.entries(FIXTURE_SETS) as Array<[FixtureSet, string]>) {
+    const fx = loadFolder('blind', root).find((f) => f.name === 'blind 2')
+    it.skipIf(!fx)(`${set}: nothing is counted while the dancer is at the camera`, () => {
+      const { events, engine } = replay(truncate(fx!, 9500))
+      expect(events.map((e) => e.move)).toEqual([])
+      if (set !== 'python') expect(engine.dropped.filter((d) => d.includes('out of the picture')).length).toBeGreaterThan(0)
+    })
+  }
+})
+
 // ---------------------------------------------------------------------------------------------
 // Critiques that were checked against the footage itself.
 // ---------------------------------------------------------------------------------------------

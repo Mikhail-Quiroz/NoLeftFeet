@@ -51,8 +51,8 @@ export function drawPoseOver(canvas: HTMLCanvasElement, video: HTMLVideoElement,
 
 /** Controls fade after this long without the pointer moving. */
 const IDLE_MS = 2200
-/** Slow motion steps, for watching a move closely. */
-const SPEEDS = [1, 0.5, 0.25]
+/** The speeds the speed menu offers: slow motion for watching a move closely, and faster. */
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2]
 
 const clock = (s: number) => {
   if (!Number.isFinite(s) || s < 0) s = 0
@@ -89,6 +89,11 @@ export default function SkeletonVideo({
   const [full, setFull] = useState<Full>('off')
   const fullRef = useRef<Full>('off')
   const [controls, setControls] = useState(true)
+  // The speed menu: one tap opens every speed, a second picks one. The ref is for the fade timer,
+  // which leaves the controls up while it is open.
+  const [speedMenu, setSpeedMenu] = useState(false)
+  const speedMenuRef = useRef(false)
+  const speedBoxRef = useRef<HTMLDivElement>(null)
   const idle = useRef(0)
 
   // The skeleton, drawn for every frame the video shows.
@@ -166,6 +171,7 @@ export default function SkeletonVideo({
     window.clearTimeout(idle.current)
     idle.current = window.setTimeout(() => {
       const v = ref.current
+      if (speedMenuRef.current) return
       // Inline, they stay while the video is paused; in full screen they always get out of the way.
       if (fullRef.current !== 'off' || (v && !v.paused)) setControls(false)
     }, IDLE_MS)
@@ -243,11 +249,30 @@ export default function SkeletonVideo({
     else v.pause()
   }
 
-  function nextSpeed() {
+  const showSpeedMenu = useCallback((open: boolean) => {
+    speedMenuRef.current = open
+    setSpeedMenu(open)
+  }, [])
+
+  function chooseSpeed(s: number) {
     const v = ref.current
-    if (!v) return
-    v.playbackRate = SPEEDS[(SPEEDS.indexOf(v.playbackRate) + 1) % SPEEDS.length] ?? 1
+    if (v) v.playbackRate = s
+    showSpeedMenu(false)
+    wake()
   }
+
+  // An open speed menu closes on a tap anywhere else, or on Esc.
+  useEffect(() => {
+    if (!speedMenu) return
+    const away = (e: PointerEvent) => { if (!speedBoxRef.current?.contains(e.target as Node)) showSpeedMenu(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') showSpeedMenu(false) }
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [speedMenu, showSpeedMenu])
 
   function seek(s: number) {
     const v = ref.current
@@ -339,15 +364,43 @@ export default function SkeletonVideo({
           onChange={(e) => seek(Number(e.target.value))}
           className="block h-5 w-full cursor-pointer accent-sun"
         />
-        <div className="flex items-center gap-1 text-white">
+        {/* The speed menu opens above this whole row, flush with its right end, so it fits inside the
+            video on a phone too (anchored to the speed button, its slowest speeds were cut off). */}
+        <div className="relative flex items-center gap-1 text-white">
           <button type="button" onClick={togglePlay} className={btn} aria-label={playing ? 'Pause' : 'Play'}>
             <Icon name={playing ? 'pause' : 'play'} size={20} />
           </button>
           <span className="px-1 text-xs font-semibold tabular-nums">{clock(time)} / {clock(length)}</span>
           <span className="flex-1" />
-          <button type="button" onClick={nextSpeed} className={`${btn} w-auto px-2.5 text-xs font-bold`} aria-label={`Speed ${speed} times, change`}>
-            {speed === 1 ? '1×' : `${speed}×`}
-          </button>
+          <div ref={speedBoxRef}>
+            <button
+              type="button"
+              onClick={() => { showSpeedMenu(!speedMenu); wake() }}
+              className={`${btn} w-auto px-2.5 text-xs font-bold`}
+              aria-label={`Speed ${speed} times, change`}
+              aria-haspopup="menu"
+              aria-expanded={speedMenu}
+            >
+              {speed}×
+            </button>
+            {speedMenu && (
+              // See-through like the play button in the middle, so the video still shows behind it.
+              <div role="menu" aria-label="Playback speed" className="absolute bottom-full right-0 mb-2 flex gap-0.5 rounded-full bg-black/45 p-1 backdrop-blur-md">
+                {SPEEDS.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={s === speed}
+                    onClick={() => chooseSpeed(s)}
+                    className={`h-8 rounded-full px-1.5 text-xs font-bold tabular-nums min-[400px]:px-2.5 ${s === speed ? 'bg-white text-ink' : 'text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.45)] hover:bg-white/15'}`}
+                  >
+                    {s}×
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button type="button" onClick={() => { const v = ref.current; if (v) v.muted = !v.muted }} className={btn} aria-label={muted ? 'Sound on' : 'Mute'}>
             <Icon name={muted ? 'volumeOff' : 'volume'} size={20} />
           </button>

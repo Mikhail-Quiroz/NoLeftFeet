@@ -1,13 +1,13 @@
 {
   "straighten_front_leg": {
-    "cue": "Fully straighten your front leg at the top of the jump.",
-    "why": "A fully extended knee completes the line of the leap; a soft knee reads as unfinished even when height is good.",
-    "drill": "Lying leg lifts: extend through the knee and hold 3 s, focusing on engaging the quad to pull the kneecap up."
+    "cue": "Fully extend your front leg at the top of the jump to form a fully straight line.",
+    "why": "A fully extended knee makes the leap much prettier while giving more upward momentum.",
+    "drill": "With a bar or wall, extend the leg through passé, fully extending with an engaged knee. Repeat 5 times on both sides for 3 seconds."
   },
   "straighten_back_leg": {
-    "cue": "Stretch your back leg long behind you.",
-    "why": "The back leg finishes the arc of a jeté; energy should reach through the toes.",
-    "drill": "Standing arabesque press-backs at the barre, 10 slow reps each side."
+    "cue": "Fully straighten your back leg.",
+    "why": "A bent back leg breaks the line of the leap.",
+    "drill": "Facing a bar or wall, kick the back leg up ensuring it is fully straightened. (Knee should be locked). Repeat 10 times on both sides."
   },
   "point_feet": {
     "cue": "Point through the ball of the foot the instant you leave the floor.",
@@ -16,18 +16,24 @@
   },
   "bigger_split": {
     "cue": "Brush the front leg higher and drive the back leg behind you.",
-    "why": "Split angle at the apex is what makes a grand jeté photograph — it comes from an aggressive brush (grand battement) plus hip flexibility.",
-    "drill": "Grand battements front and back, then supported split holds 30 s each side."
+    "why": "The split angle should be at least 180 degrees for a proper leap.",
+    "drill": "30 second split on both sides. If you don't have your splits, do 30 second lunge + 30 second half split stretch."
   },
   "lift_chest": {
-    "cue": "Keep your chest lifted at the top — don't pitch forward.",
-    "why": "An upright torso keeps the jump looking effortless and protects your landing alignment.",
-    "drill": "Sautés holding a high fifth-position arm focus, eyes forward."
+    "cue": "Keep your chest lifted at the top, don't lean forward.",
+    "why": "An upright torso allows the leap to look graceful.",
+    "drill": "A leaning torso often occurs from a rising back leg. To fix, face a bar or wall and kick your back leg up. Ensure your torso is fully upright. Repeat 10 times on both sides.",
+    "moves": {
+      "arabesque": {
+        "cue": "Keep your chest lifted, don't lean forward.",
+        "why": "An upright torso allows the arabesque to look graceful."
+      }
+    }
   },
   "land_through_plie": {
-    "cue": "Land toe-ball-heel and melt into a deeper plié.",
-    "why": "Plié is your shock absorber — a stiff landing sends force into knees and shins and kills the flow into the next step. This is the #1 safety correction.",
-    "drill": "Slow landing drills: small sautés focusing only on silent, sequential landings."
+    "cue": "Land softer. Use toe-ball-heel and a deeper plié.",
+    "why": "Plié helps keep your body safe from rough landings while giving you momentum for your next move.",
+    "drill": "Do small relaxed leaps and really focus on a soft landing. Repeat 5 times on both sides. From there, build up to larger, full-effort leaps."
   },
   "snap_to_passe": {
     "cue": "Snap the working foot to the side of the supporting knee and keep it glued there.",
@@ -45,24 +51,24 @@
     "drill": "Quarter- and half-turn pirouettes focusing only on finishing in perfect balance, before attempting full rotations."
   },
   "maintain_seconde_height": {
-    "cue": "Keep your working leg at hip height — don't let it drop as you turn.",
-    "why": "The leg must stay in second throughout the turn; a dropping leg shifts your center of mass sideways and collapses the line of the turn.",
-    "drill": "Standing holds in second at the barre: lift the working leg to 90° and hold for 5 s, focusing on the hip flexor maintaining height. 10 reps each side."
+    "cue": "Keep your working leg at hip height, don't let it drop as you turn.",
+    "why": "A dropping leg pulls you off balance and breaks the line of the turn.",
+    "drill": "Holding a bar or wall, lift your leg to second at hip height. Repeat 10 times on both sides for 5 seconds."
   },
   "extend_seconde_leg": {
-    "cue": "Fully straighten your working leg in second — knee and foot completely extended.",
-    "why": "A bent working knee shortens the line and makes the leg in second look incomplete. The leg should reach away from you through a pointed toe.",
-    "drill": "Slow développé to second at the barre: unfold the leg with control, finishing with a straight knee and fully pointed foot. 10 reps each side."
+    "cue": "Fully straighten your working leg in second.",
+    "why": "A bent knee shortens the line and makes the leg in second look unfinished.",
+    "drill": "Holding a bar or wall, slowly unfold your leg to second until the knee is fully locked and the foot is pointed. Repeat 10 times on both sides."
   },
   "lift_arabesque_leg": {
-    "cue": "Press your arabesque leg higher — imagine your heel is being pulled toward the ceiling.",
-    "why": "Height in arabesque comes from active hip extension and hamstring flexibility; a low leg signals unexploited range and weakens the line.",
-    "drill": "Barre arabesque lifts: press the leg up slowly, pause at maximum height for 5 s. 10 reps each side."
+    "cue": "Lift your arabesque leg higher, as if your heel is being pulled toward the ceiling.",
+    "why": "A higher back leg gives the arabesque a longer, prettier line.",
+    "drill": "Holding a bar or wall, slowly lift your leg to arabesque as high as it goes. Repeat 10 times on both sides for 5 seconds."
   },
   "straighten_standing_leg": {
-    "cue": "Fully straighten your standing leg — pull up through the quad so the knee locks.",
-    "why": "A bent standing leg drops your center and makes the position - an arabesque, a pirouette, a piqué - look unstable. A straight leg creates the clean vertical line the form requires.",
-    "drill": "Single-leg relevé holds (flat foot): fully extend the knee before lifting onto demi-pointe, hold 3 s. 3 × 10 each side."
+    "cue": "Fully straighten your standing leg so the knee is locked.",
+    "why": "A bent standing leg makes the move look unstable. A straight leg gives you a clean vertical line.",
+    "drill": "Holding a bar or wall, stand on one leg with your knee fully locked, then rise to relevé. Repeat 10 times on both sides for 3 seconds."
   },
   "hold_developpe": {
     "cue": "Hold the développé — reach the leg to full height and sustain it.",
@@ -70,9 +76,9 @@
     "drill": "Slow développé to full height at the barre, hold 5 s, lower with control. 10 reps each side. Add a 2-s relevé hold mid-extension as a progression."
   },
   "kick_higher": {
-    "cue": "Drive your leg higher at the top of the battement — brush it fast and reach for maximum height.",
-    "why": "Grand battement height comes from a fast, energized brush and hip flexibility; a lazy brush produces a low, unimpressive battement.",
-    "drill": "Battement tendu combinations: 16 slow tendus → 8 dégagés → 4 battements per direction. Build speed progressively."
+    "cue": "Kick your leg higher. Brush it fast and reach for full height.",
+    "why": "A fast brush is what makes a battement high. A slow brush makes it look low.",
+    "drill": "Holding a bar or wall, do 16 slow tendus, 8 dégagés and 4 battements in each direction. Build up speed each time."
   },
   "deepen_plie": {
     "cue": "Sink deeper into your plié — let your heels descend and your weight drop through your legs.",
@@ -120,18 +126,23 @@
     "drill": "Barre tilts: hold the extreme angle for 3 s, focusing on pressing the hip forward and the leg back simultaneously."
   },
   "level_the_leap": {
-    "cue": "Lift your back leg so the line is level or oversplit — don't let it drop toward the floor.",
-    "why": "A dropped back leg collapses the line of the jump; the back leg should reach at least parallel to the floor for the leap to look balanced and powerful.",
-    "drill": "Arabesque press-backs and split holds focusing on lifting the back leg above hip height — practice slow grand battements back with a 2-second pause at the top."
+    "cue": "Ensure your back leg is level with the ground. Push out of the plié immediately, driving the back leg to a level split.",
+    "why": "This ensures the leap looks balanced.",
+    "drill": "Facing a bar or wall, kick the back leg straight up, ensuring it is at least parallel with the floor. Don't lean your torso forward, keep your back up. Repeat 10 times on both sides.",
+    "moves": {
+      "switch": {
+        "cue": "Ensure your back leg is level with the ground. Push the switching leg back faster to ensure a level split."
+      }
+    }
   },
   "praise_leg_line": {
-    "cue": "That leg line was fully extended — exactly the shape you want.",
-    "why": "A completely straight knee at the top is the hardest part of the line to hold, and it reads instantly to an audience.",
+    "cue": "Your leg was fully extended. That's the line you want!",
+    "why": "A fully straight knee is the hardest part of the line to hold.",
     "drill": "Keep it: film one set a week from the side so you notice the first rep where the knee starts to soften."
   },
   "praise_split": {
-    "cue": "Big, even split at the peak — that's the shape of the jump.",
-    "why": "A wide split at the apex is what separates a jeté from a jump; holding it through the top means the height is being used.",
+    "cue": "Great split at the top of your leap!",
+    "why": "A full split makes the leap look big and balanced.",
     "drill": "Keep it: alternate split holds on the floor with jumping sets so the flexibility stays available under speed."
   },
   "praise_feet": {
@@ -140,28 +151,28 @@
     "drill": "Keep it: theraband point-and-flex sets, 3 x 20, to hold the strength you already have."
   },
   "praise_carriage": {
-    "cue": "Upper body stayed lifted and square — strong carriage.",
-    "why": "Holding the torso upright under load is what keeps the movement looking effortless rather than braced.",
+    "cue": "Your chest stayed lifted the whole time!",
+    "why": "An upright torso makes the move look graceful.",
     "drill": "Keep it: add a slow plank-to-arabesque series to keep the deep core supporting the line."
   },
   "praise_landing": {
-    "cue": "Beautiful landing — you melted straight through the plié.",
-    "why": "A deep, quiet landing absorbs force through the whole leg and is the single biggest protector of knees and ankles.",
+    "cue": "Beautiful soft landing!",
+    "why": "A deep plié keeps your body safe and gives you momentum for your next move.",
     "drill": "Keep it: finish each session with 10 quiet jumps, listening for silence on every landing."
   },
   "praise_level": {
-    "cue": "Back leg stayed lifted and level — the line held right through the top.",
-    "why": "The back leg is the first thing to drop in a leap; holding it level means the jump is being supported, not just thrown.",
+    "cue": "Your back leg stayed level the whole leap!",
+    "why": "A level back leg keeps the leap looking balanced.",
     "drill": "Keep it: slow grand battements back with a 2-second hold at the top, both sides."
   },
   "praise_arabesque_height": {
-    "cue": "Excellent height on that arabesque — the leg stayed well up.",
-    "why": "Height in arabesque comes from active hip extension rather than swinging; holding it high means the range is genuinely yours.",
+    "cue": "Great height on that arabesque!",
+    "why": "A high back leg gives the arabesque a long, pretty line.",
     "drill": "Keep it: barre arabesque lifts with a 5-second hold at maximum height, 10 each side."
   },
   "praise_standing_leg": {
-    "cue": "Standing leg stayed straight and steady — solid base.",
-    "why": "A locked, quiet standing leg is what makes the balance readable; any wobble there shows up everywhere else in the line.",
+    "cue": "Your standing leg stayed straight and steady!",
+    "why": "A locked standing leg gives you a solid base.",
     "drill": "Keep it: single-leg relevé holds, 30 s each side, eyes on one spot."
   },
   "praise_hold": {
@@ -170,19 +181,19 @@
     "drill": "Keep it: extend your holds by 2 s at a time rather than chasing a higher leg."
   },
   "praise_general": {
-    "cue": "Clean rep — nothing to correct on that one.",
-    "why": "Every measured part of the movement landed inside the target range, which is exactly what a well-executed rep looks like.",
+    "cue": "Clean rep! Nothing to correct.",
+    "why": "Everything I measured was in the target range.",
     "drill": "Keep it: repeat at the same quality before adding height, speed, or range."
   },
   "straight_jump_counted": {
-    "cue": "Straight jump — counted. There's no critique for a jump with the legs together.",
-    "why": "The live coach critiques moves with a defined shape to measure against: splits, straddles, attitudes, turns and held positions. A sauté with the legs together has no such shape, however high it goes.",
+    "cue": "Straight jump counted. I don't critique jumps with the legs together.",
+    "why": "I only critique moves with a clear shape to measure, like splits, straddles, attitudes, turns and held positions.",
     "drill": "For leap feedback, open the legs in the air: a split leap, switch leap, calypso or russian."
   },
   "connect_passe": {
-    "cue": "Connect your working toe to your supporting knee — and keep it glued there for the whole turn.",
-    "why": "A passé that floats away from the knee, or slides down the shin, moves your weight off the supporting leg on every rotation, so the turn wobbles or travels.",
-    "drill": "Relevé passé balances at the barre: 8 s holds pressing the toe into the knee, then add a quarter turn without letting it slide."
+    "cue": "Keep your working toe connected to your supporting knee for the whole turn.",
+    "why": "A passé that floats away from the knee pulls your weight off your supporting leg, so the turn wobbles.",
+    "drill": "Holding a bar or wall, balance in relevé passé while pressing your toe into your knee. Repeat 5 times on both sides for 8 seconds. From there, add a quarter turn without letting the toe slide."
   },
   "quick_spot": {
     "cue": "Spot faster — leave your eyes on your focus point as long as you can, then whip your head around ahead of your body.",
@@ -190,29 +201,29 @@
     "drill": "Spotting drills toward one fixed point: slow quarter-turns on flat where only the head snaps, then chaînés, then single pirouettes."
   },
   "vertical_axis": {
-    "cue": "You're turning at a slant — line up your head, shoulders, hips and supporting foot on one straight vertical line.",
-    "why": "Rotation is only stable around a vertical axis through the ball of the supporting foot. A slanted body makes the turn travel and fall out.",
-    "drill": "Relevé passé balances facing a mirror, checking the line from the top of your head through the supporting foot; then single pirouettes finishing in a held balance."
+    "cue": "You're turning at a slant. Line up your head, shoulders, hips and supporting foot in one straight line.",
+    "why": "A slanted body makes the turn travel and fall out.",
+    "drill": "Facing a mirror, balance in relevé passé and check that your head, hips and supporting foot form one straight line. Hold for 5 seconds. From there, do single pirouettes and finish in a held balance."
   },
   "level_hips": {
-    "cue": "Keep both hips level — don't hike the working hip as the leg comes up to passé.",
-    "why": "A lifted hip tips the pelvis and drags the axis off-center, and usually lets the standing side sink.",
-    "drill": "Passé lifts at the barre with hands on your hips, feeling both hip bones stay level as the foot rises to the knee."
+    "cue": "Keep both hips level, don't lift your working hip as the leg comes up to passé.",
+    "why": "A lifted hip pulls the turn off center.",
+    "drill": "Holding a bar or wall with your other hand on your hip, lift your leg to passé. Ensure both hips stay level. Repeat 10 times on both sides."
   },
   "lower_arms_first": {
-    "cue": "Lower your arms into first — hands just below your shoulders, about sternum-to-navel height, sloping gently down.",
-    "why": "Arms at or above shoulder height lift the shoulders and raise your center of gravity, which makes the turn top-heavy.",
-    "drill": "Port de bras in a mirror: open to second and close to first, checking the gentle downward slope from shoulder to fingertips every time."
+    "cue": "Lower your arms into first, with your hands just below your shoulders.",
+    "why": "High arms lift your shoulders and make the turn top-heavy.",
+    "drill": "Facing a mirror, open your arms to second and close to first. Ensure your arms slope slightly down from your shoulders. Repeat 10 times."
   },
   "lift_arms_first": {
-    "cue": "Lift your arms into a rounded first — fingertips no lower than your navel.",
-    "why": "Dropped arms give the turn nothing to hold onto. A supported first position frames the rotation and helps you keep it centered.",
-    "drill": "Hold first position for 30 s in a mirror, fingertips at navel height, then add relevé passé balances keeping the arms still."
+    "cue": "Lift your arms into a rounded first, with your fingertips no lower than your belly button.",
+    "why": "Dropped arms give the turn nothing to hold onto. A strong first position keeps the turn centered.",
+    "drill": "Facing a mirror, hold first position with your fingertips at belly button height for 30 seconds. From there, balance in relevé passé while keeping your arms still."
   },
   "lift_elbows": {
-    "cue": "Lift your elbows — don't let them sag below your hands.",
-    "why": "Dropped elbows collapse the rounded first position, and the arms start flapping open as you turn.",
-    "drill": "First-position holds in a mirror: elbows lifted and gently rounded, fingertips almost touching, shoulders down."
+    "cue": "Lift your elbows, don't let them drop below your hands.",
+    "why": "Dropped elbows collapse your first position and make your arms flap open as you turn.",
+    "drill": "Facing a mirror, hold first position with your elbows lifted and your fingertips almost touching. Keep your shoulders down. Hold for 30 seconds."
   },
   "praise_spot": {
     "cue": "Sharp spot — your head stayed on its focus point and snapped around.",
@@ -220,8 +231,8 @@
     "drill": "Keep it: try the same spot in a double, snapping the head twice as fast."
   },
   "praise_passe": {
-    "cue": "Your passé stayed connected to the knee all the way round.",
-    "why": "A fixed, connected passé keeps your weight centered over the supporting leg through every rotation.",
+    "cue": "Your passé stayed connected to your knee the whole turn!",
+    "why": "A connected passé keeps your weight centered over your supporting leg.",
     "drill": "Keep it: hold the passé for a balance at the end of the turn before closing."
   },
   "praise_releve": {
@@ -230,168 +241,168 @@
     "drill": "Keep it: finish the next turn by holding the relevé for a count before lowering."
   },
   "praise_arms": {
-    "cue": "Lovely rounded first position — arms supported and steady through the turn.",
-    "why": "Quiet, supported arms keep the rotation centered instead of throwing it off-axis.",
+    "cue": "Great rounded first position!",
+    "why": "Steady arms keep the turn centered.",
     "drill": "Keep it: use the same arms in a double pirouette."
   },
   "turn_not_pirouette": {
-    "cue": "Turn — type unsure. I couldn't see a passé, so I'm not giving a critique for this one.",
-    "why": "Pirouette feedback needs the working toe up at the supporting knee. Without it, this could be a chaîné, a second turn or a spin on two feet, and each has a different correct shape.",
+    "cue": "Turn type unsure. I could not see a passé, so I'm not critiquing this one.",
+    "why": "Pirouette feedback needs your toe at your knee. Without it, this could be a chaîné, a second turn or a spin, and each has a different shape.",
     "drill": "For pirouette feedback, bring your working toe up to your supporting knee as you turn."
   },
   "straighten_arabesque_leg": {
-    "cue": "Straighten your back knee all the way — reach the leg long from the hip through the toes.",
-    "why": "A bent knee in arabesque shortens the line and drops the foot, so the leg looks lower than it is. A fully stretched leg is what makes the shape read from the front.",
-    "drill": "Tendu derrière into a low arabesque at the barre: lift only as high as you can keep the knee fully straight, hold 3 s, 8 each side."
+    "cue": "Fully straighten your back knee, from your hip through your toes.",
+    "why": "A bent knee shortens the arabesque and makes the leg look lower than it is.",
+    "drill": "Holding a bar or wall, lift your leg into a low arabesque, only as high as you can keep the knee fully locked. Repeat 8 times on both sides for 3 seconds."
   },
   "arabesque_gaze": {
-    "cue": "Look out over your front hand — let your eyes follow the arm reaching forward.",
-    "why": "The head finishes the arabesque line: eyes past the front fingertips extend the reach forward and balance the leg reaching back.",
-    "drill": "In a mirror, hold first arabesque on flat and check that your nose points the same way as your front arm. Then repeat on relevé."
+    "cue": "Look out over your front hand, following your arm forward.",
+    "why": "Your eyes finish the arabesque line and balance the leg reaching back.",
+    "drill": "Facing a mirror, hold first arabesque and check that your nose points the same way as your front arm. Then repeat on relevé."
   },
   "calypso_straighten_front": {
-    "cue": "Kick your front leg out fully straight — knee locked, toes reaching forward.",
-    "why": "A calypso's line is a straight front leg against a curved attitude behind; a soft front knee blurs the contrast that makes the shape.",
-    "drill": "Grand battements to the front with a locked knee, 8 each side, then brush-through leaps thinking only about the front leg."
+    "cue": "Ensure your front leg is fully straight.",
+    "why": "A straight front leg in a calypso emphasizes the bent back leg.",
+    "drill": "Holding a bar or wall, practice grand battements with a fully locked front leg. Repeat 10 times on both sides."
   },
   "calypso_open_attitude": {
-    "cue": "Open your back attitude more — aim for about a 90° bend at the knee.",
-    "why": "A tightly folded back leg reads as a tuck rather than an attitude; the attitude should curve out behind you.",
-    "drill": "Attitude derrière at the barre: knee at 90°, thigh lifted, hold 5 s, 6 each side."
+    "cue": "Open your back attitude more for a 90° bend at the knee.",
+    "why": "A highly bent knee looks stagnant and a slightly longer back leg makes the move graceful.",
+    "drill": "Holding a bar or wall, practice back attitude with the knee open to at least 90 degrees. Do not over straighten. Repeat 5 times on both sides for 3 seconds."
   },
   "calypso_lift_knee": {
-    "cue": "Lift your back knee so it sits higher than your foot.",
-    "why": "In a true attitude the knee is the highest point of the back leg. A dropped knee turns the shape into a bent leg trailing behind.",
-    "drill": "Attitude lifts lying on your stomach: knee bent to 90°, lift from the thigh so the knee rises first, 10 each side."
+    "cue": "Lift your back knee so it's higher than your foot.",
+    "why": "To ensure proper calypso shape, the back attitude leg should be parallel with the ground.",
+    "drill": "Sitting on the ground, practice the proper calypso position with a parallel attitude leg and locked front knee. Hit this same position in the air."
   },
   "calypso_lift_attitude": {
-    "cue": "Lift the whole back attitude higher — drive the thigh up behind you.",
-    "why": "The attitude should sit up near hip height; a low back thigh makes the leap look like a run.",
-    "drill": "Attitude derrière lifts at the barre with a 2-second hold at the top, 8 each side."
+    "cue": "Lift the back attitude higher by driving the thigh up.",
+    "why": "Both legs should ideally form a straight line.",
+    "drill": "Holding a bar or wall, lift your leg to the back attitude. Focus on quickly bringing the attitude to its position. Repeat 5 times on both sides for 3 seconds."
   },
   "calypso_kick_front": {
     "cue": "Brush your front leg higher as you take off.",
-    "why": "Height in the front leg comes from a fast, full brush out of the chaîné; it is what lifts the whole leap.",
-    "drill": "Grand battements devant from a plié, 8 each side, then chaîné-into-battement without the jump."
+    "why": "A higher front leg lifts the whole calypso and makes it look bigger.",
+    "drill": "Holding a bar or wall, practice front grand battements from a plié. Repeat 10 times on both sides. From there, do a chaîné into a front battement without the jump."
   },
   "calypso_arch": {
-    "cue": "Add a slight arch — lift your chest, then let your upper back and head curve toward your back leg.",
-    "why": "A gentle cambré back finishes the calypso, connecting your head to the attitude behind. Lift first, then arch, so it never collapses.",
-    "drill": "Standing cambré back with arms in high fifth, 8 slow reps, keeping the ribs lifted the whole time."
+    "cue": "Add a slight arch. Lift your chest, then curve your upper back and head toward your back leg.",
+    "why": "A slight arch connects your head to your back attitude and finishes the calypso shape.",
+    "drill": "Standing with your arms in high fifth, lift your chest and slowly arch back. Keep your ribs lifted the whole time. Repeat 8 times."
   },
   "praise_calypso": {
-    "cue": "Lovely calypso shape — straight front leg with the attitude lifted behind.",
-    "why": "The contrast between a straight front leg and a curved, lifted attitude is the whole picture of a calypso.",
+    "cue": "Great calypso shape!",
+    "why": "Your straight front leg showed off the lifted attitude behind you.",
     "drill": "Keep it: try the same shape with a deeper cambré toward the back leg."
   },
   "leap_type_unsure": {
-    "cue": "Leap — type unsure. I couldn't tell which leap this was, so I'm not giving a critique for this one.",
-    "why": "Different leaps get different corrections, and a wrong guess would coach a move you didn't do. A leap with one leg high and one low, where I didn't see a switch, lands here.",
+    "cue": "Leap type unsure. I could not tell which leap this was, so I'm not critiquing this one.",
+    "why": "Each leap gets different corrections, and a wrong guess would coach a move you didn't do.",
     "drill": "For a switch arabesque, film from the side so the switch shows clearly."
   },
   "seconde_stay_in_place": {
-    "cue": "Stay on the spot — keep your supporting foot anchored instead of traveling.",
-    "why": "If the supporting foot drifts, every turn starts from a new place and the series wanders off balance. The rotation should happen around one fixed point.",
-    "drill": "Mark a spot on the floor under your supporting foot and do two second turns; check the foot is still on the mark before adding more."
+    "cue": "Stay in one spot. Keep your supporting foot from traveling.",
+    "why": "If your foot travels, every turn starts from a new place and you lose your balance.",
+    "drill": "Mark a spot on the floor under your supporting foot and do two second turns. Ensure your foot is still on the mark before adding more."
   },
   "chaine_feet_together": {
-    "cue": "Bring your feet together on every half-turn — don't let them drift apart.",
-    "why": "Chaînés stay fast and controlled when the feet close on each second step; feet that drift apart slow the turns and break the chain.",
-    "drill": "Slow chaînés on a line, pausing for a count with the feet together on each closing step, then speed up without losing the close."
+    "cue": "Bring your feet together on every half turn, don't let them drift apart.",
+    "why": "Feet that drift apart slow your chaînés down and break the chain.",
+    "drill": "Do slow chaînés across the floor, pausing with your feet together on each step. From there, speed up while keeping your feet together."
   },
   "praise_chaine_arms": {
-    "cue": "Arms opened and closed without swinging past second - the turns stayed compact.",
-    "why": "Opening and closing in front of the shoulders keeps the arms connected to the turn instead of pulling you off your axis.",
+    "cue": "Your arms stayed in front of you the whole time!",
+    "why": "Arms that don't swing past second keep your chaînés fast and compact.",
     "drill": "Keep it: try the same arms on a faster set of chaînés."
   },
   "chaine_dont_overopen": {
-    "cue": "Don't open your arms past second - keep your hands where you can still see them.",
-    "why": "The arms can open and close through the turns, but swung back behind the shoulders they pull you off your axis and slow the chain. Opening only as far as second keeps the turn compact.",
-    "drill": "Slow chaînés facing a mirror: open to second and check your hands stay just in front of your shoulders, then close, on every turn."
+    "cue": "Don't open your arms past second. Keep your hands where you can see them.",
+    "why": "Arms swung behind your shoulders pull you off balance and slow your chaînés.",
+    "drill": "Facing a mirror, do slow chaînés. Open to second and check that your hands stay in front of your shoulders, then close."
   },
   "russian_lift_legs": {
-    "cue": "Kick both legs up to hip height — level with the floor.",
-    "why": "The straddle reads as a russian when the legs come up toward horizontal; legs that stay low look like a jumping jack.",
-    "drill": "Standing side kicks to hip height, 10 each leg, then straddle jumps from a deep plié, kicking both legs at once."
+    "cue": "Kick both legs up to hip height, level with the floor.",
+    "why": "Legs at hip height give the russian its proper shape. Low legs make it look like a jumping jack.",
+    "drill": "Holding a bar or wall, kick your leg to the side up to hip height. Repeat 10 times on both sides. From there, do straddle jumps from a deep plié, kicking both legs up at once."
   },
   "russian_wider": {
-    "cue": "Open your legs wider at the top — reach for a full straddle.",
-    "why": "The width of the straddle is the shape of the jump; every degree of opening makes the russian bigger.",
-    "drill": "Pancake and middle-split stretches, 30 s holds, then russians thinking only of reaching the toes away from each other."
+    "cue": "Open your legs wider at the top for a full straddle.",
+    "why": "A wider straddle makes the russian look bigger.",
+    "drill": "30 second middle split stretch + 30 second pancake stretch. From there, do russians focusing only on reaching your toes away from each other."
   },
   "russian_even_legs": {
-    "cue": "Lift both legs to the same height.",
-    "why": "An uneven straddle tips the hips and pulls the jump to one side; both legs should reach up together.",
-    "drill": "Russians in front of a mirror, checking both feet arrive at the same height at the top of the jump."
+    "cue": "Ensure both legs reach the same height.",
+    "why": "Uneven legs tip your hips and make the russian look lopsided.",
+    "drill": "Facing a mirror, do russians and check that both feet reach the same height at the top. Repeat 5 times."
   },
   "tilt_kick_higher": {
-    "cue": "Kick your tilt leg higher, so the foot reaches up past your head.",
-    "why": "A tilt is a nearly vertical line from foot to foot. When the top leg stops near hip height, it reads as a side kick instead.",
-    "drill": "Side extensions at the barre: kick to your highest point and hold 2 s, 8 each side, then tilt jumps thinking only about the top foot."
+    "cue": "Kick your tilt leg higher so your foot reaches past your head.",
+    "why": "A tilt should form a nearly vertical line from foot to foot. A low leg makes it look like a side kick.",
+    "drill": "Holding a bar or wall, kick your leg to the side as high as it goes and hold. Repeat 8 times on both sides for 2 seconds. From there, do tilt jumps focusing only on the top foot."
   },
   "praise_tilt": {
-    "cue": "Big tilt. The leg went right up past your head.",
-    "why": "A high leg with the body leaning away from it is the whole picture of a tilt.",
+    "cue": "Big tilt! Your leg went past your head.",
+    "why": "A high leg with your body leaning away is the proper tilt shape.",
     "drill": "Keep it: try the same height out of a switch."
   },
   "arabesque_leap_higher": {
-    "cue": "Lift your back leg higher in the air, to at least hip height behind you.",
-    "why": "The arabesque in the air needs the back leg up. A low back leg makes the jump look like a run.",
-    "drill": "Arabesque lifts at the barre with a 2-second hold, 8 each side, then small switch arabesques thinking only about the back leg."
+    "cue": "Lift your back leg higher in the air, to at least hip height.",
+    "why": "A low back leg makes the switch arabesque look like a run.",
+    "drill": "Holding a bar or wall, lift your leg to arabesque and hold. Repeat 8 times on both sides for 2 seconds. From there, do small switch arabesques focusing only on the back leg."
   },
   "kick_straight_knee": {
-    "cue": "Straighten your kicking leg all the way, knee locked from hip to toe.",
-    "why": "A bent knee shortens the kick and makes it look lower than it is. The height should come from a straight leg brushing up.",
-    "drill": "Battements at the barre, slow on the way up: 8 each side, checking the knee stays locked the whole time."
+    "cue": "Fully straighten your kicking leg, with the knee locked from hip to toe.",
+    "why": "A bent knee shortens the kick and makes it look lower than it is.",
+    "drill": "Holding a bar or wall, slowly do grand battements with the knee locked the whole time. Repeat 8 times on both sides."
   },
   "praise_kick": {
-    "cue": "Great height on that kick.",
-    "why": "A fast brush and a straight leg is where kick height comes from, and it showed.",
+    "cue": "Great height on that kick!",
+    "why": "A fast brush and a straight leg give you height, and it showed.",
     "drill": "Keep it: try the same height on the other leg."
   },
   "kick_arms_still": {
-    "cue": "Keep your arms still in second while you kick, so they don't lift and drop.",
-    "why": "Steady arms frame the kick and keep your balance. Arms that bounce pull the eye away from the leg.",
-    "drill": "Battements in front of a mirror with the arms in second, watching that the hands stay at the same height."
+    "cue": "Keep your arms still in second while you kick.",
+    "why": "Still arms keep your balance and keep the focus on your leg.",
+    "drill": "Facing a mirror with your arms in second, do grand battements and check that your hands stay at the same height. Repeat 8 times on both sides."
   },
   "praise_kick_arms": {
-    "cue": "Your arms held their line the whole kick.",
-    "why": "Still arms in second keep the kick clean and your balance steady.",
+    "cue": "Your arms held their line the whole kick!",
+    "why": "Still arms keep the kick clean and your balance steady.",
     "drill": "Keep it: hold the same arms through a series of kicks."
   },
   "illusion_leg_higher": {
-    "cue": "Throw the free leg all the way up, so your legs make one straight vertical line.",
-    "why": "An illusion is a standing split that turns. When the free leg stops short of vertical, the shape reads as a tilted kick.",
-    "drill": "Standing split stretches against a wall, 30 s each side, then slow illusions thinking only about the top foot."
+    "cue": "Kick your free leg all the way up so your legs form one straight vertical line.",
+    "why": "An illusion is a standing split that turns. A low leg makes it look like a tilted kick.",
+    "drill": "30 second standing split stretch against a wall on both sides. From there, do slow illusions focusing only on your top foot."
   },
   "praise_illusion": {
-    "cue": "Full split at the top of that illusion.",
-    "why": "Getting the free leg right up over the top is the hardest part of an illusion, and it makes the shape.",
+    "cue": "Full split at the top of that illusion!",
+    "why": "Getting your leg over the top is the hardest part of an illusion.",
     "drill": "Keep it: try two in a row with the same height."
   },
   "tilt_straight_knee": {
-    "cue": "Lock the knee of your tilt leg, one straight line from hip to toe.",
-    "why": "A tilt is a long straight line through both legs. A soft knee on the top leg breaks the line and makes the tilt look lower than it is.",
-    "drill": "Tilt kicks at the barre: 8 each side, slow on the way up, knee locked the whole time."
+    "cue": "Lock the knee of your tilt leg to form one straight line from hip to toe.",
+    "why": "A bent knee breaks the line and makes the tilt look lower than it is.",
+    "drill": "Holding a bar or wall, slowly kick your tilt leg up with the knee locked the whole time. Repeat 8 times on both sides."
   },
   "arabesque_leap_straight_back": {
-    "cue": "Lock your back knee in the air, straight from hip to toe.",
-    "why": "A switch arabesque finishes in an arabesque line. A bent back knee turns it into an attitude and shortens the whole shape.",
-    "drill": "Arabesque holds at the barre with the knee pulled straight, then small switch arabesques focusing only on the back knee."
+    "cue": "Fully straighten your back leg in the air.",
+    "why": "A bent back knee turns the arabesque into an attitude and shortens the line.",
+    "drill": "Holding a bar or wall, hold an arabesque with your knee fully locked. Repeat 5 times on both sides for 3 seconds. From there, do small switch arabesques focusing only on the back knee."
   },
   "floater_straight_leg": {
-    "cue": "Keep your standing leg locked straight through your floaters, no plié between turns.",
-    "why": "A floater stays up the whole time. Bending the standing knee between turns turns it back into a regular second turn and loses the floating look.",
-    "drill": "Slow floaters with the arms up: 2 in a row, checking the standing knee never softens."
+    "cue": "Keep your standing leg fully straight through your floaters, no plié between turns.",
+    "why": "A floater stays up the whole time. Bending the knee turns it back into a regular second turn.",
+    "drill": "Do slow floaters with your arms up. Do 2 in a row and ensure your standing knee stays locked."
   },
   "fan_full_circle": {
-    "cue": "Finish the circle: sweep the leg down the far side at full reach instead of dropping it.",
-    "why": "A fan kick draws one big circle. When the leg goes up round and then drops straight down, the second half of the circle goes flat.",
-    "drill": "Slow fans facing a mirror: trace the whole circle at the same distance from you, 4 each leg, slow on the way down."
+    "cue": "Finish the circle. Sweep your leg down the other side instead of dropping it.",
+    "why": "A fan kick should draw one big circle. Dropping the leg flattens the second half.",
+    "drill": "Facing a mirror, do slow fan kicks and trace the whole circle at the same distance from you. Repeat 4 times on both sides, slow on the way down."
   },
   "praise_fan_circle": {
-    "cue": "That fan kick drew a full, round circle.",
-    "why": "Keeping the leg out at full reach all the way round, down the far side too, is what makes a fan kick look effortless.",
+    "cue": "That fan kick made a full, round circle!",
+    "why": "Keeping your leg at full reach all the way around makes a fan kick look effortless.",
     "drill": "Keep it: try the same circle on your other leg."
   }
 }
