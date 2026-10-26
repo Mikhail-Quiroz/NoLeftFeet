@@ -30,6 +30,11 @@ from core.pipeline import JOB_RESULTS_DIR
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+# The routes that call Supabase are plain functions, which FastAPI runs on a worker thread: the client
+# is synchronous, and in an async route it held up the whole server. While a long video went up to
+# Storage nothing else was answered, not even Render's health checks, and Render restarted the server
+# mid-save (tests/test_sessions_stays_responsive.py).
+
 _SIGNED_URL_TTL = 3600  # 1 hour
 
 # Uploads are analysed in the browser by the same move engine /live runs, so anything the browser
@@ -81,7 +86,7 @@ def _signed(supabase: Client, bucket: str, path: str | None) -> str | None:
 
 
 @router.get("/sessions")
-async def list_sessions(
+def list_sessions(
     request: Request,
     user: dict = Depends(get_current_user),
     supabase: Client = Depends(_admin_client),
@@ -119,10 +124,10 @@ async def list_sessions(
     ]
 
 
-async def _read_limited(upload: UploadFile | None, limit: int, what: str) -> bytes | None:
+def _read_limited(upload: UploadFile | None, limit: int, what: str) -> bytes | None:
     if upload is None:
         return None
-    data = await upload.read()
+    data = upload.file.read()
     if len(data) > limit:
         raise HTTPException(422, f"{what} too large — maximum is {limit // (1024 * 1024)} MB.")
     return data or None
@@ -145,7 +150,7 @@ def _move_counts(report: dict) -> dict:
 
 
 @router.post("/sessions")
-async def create_session(
+def create_session(
     video: UploadFile | None = File(default=None),
     report: str = Form(...),
     thumb: UploadFile | None = File(default=None),
@@ -183,11 +188,11 @@ async def create_session(
     if video is None and not live:
         raise HTTPException(422, "The video is missing.")
 
-    video_bytes = await _read_limited(video, _MAX_VIDEO_BYTES, "Video")
+    video_bytes = _read_limited(video, _MAX_VIDEO_BYTES, "Video")
     if video is not None and not video_bytes:
         raise HTTPException(422, "The video is empty.")
-    thumb_bytes = await _read_limited(thumb, _MAX_THUMB_BYTES, "Thumbnail")
-    pose_bytes  = await _read_limited(pose, _MAX_POSE_BYTES, "Pose track")
+    thumb_bytes = _read_limited(thumb, _MAX_THUMB_BYTES, "Thumbnail")
+    pose_bytes  = _read_limited(pose, _MAX_POSE_BYTES, "Pose track")
 
     session_id  = str(uuid.uuid4())
     duration_s  = report_data.get("duration_s")
@@ -287,7 +292,7 @@ async def create_session(
 
 
 @router.get("/sessions/{session_id}")
-async def get_session(
+def get_session(
     session_id: str,
     request: Request,
     user: dict = Depends(get_current_user),
@@ -344,7 +349,7 @@ class RenameBody(BaseModel):
 
 
 @router.patch("/sessions/{session_id}")
-async def rename_session(
+def rename_session(
     session_id: str,
     body: RenameBody,
     user: dict = Depends(get_current_user),
@@ -382,7 +387,7 @@ async def rename_session(
 
 
 @router.delete("/sessions/{session_id}", status_code=200)
-async def delete_session(
+def delete_session(
     session_id: str,
     user: dict = Depends(get_current_user),
     supabase: Client = Depends(_admin_client),
