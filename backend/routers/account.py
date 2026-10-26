@@ -35,7 +35,7 @@ def _stored_paths(supabase: Client, bucket: str, user_id: str) -> set[str]:
 
 
 @router.delete("/account", status_code=200)
-async def delete_account(
+def delete_account(
     user: dict = Depends(get_current_user),
     supabase: Client = Depends(_admin_client),
 ) -> dict:
