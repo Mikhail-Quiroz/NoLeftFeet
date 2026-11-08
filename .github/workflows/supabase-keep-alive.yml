@@ -1,0 +1,47 @@
+# Keeps the free-tier Supabase project from pausing: it pauses after 7 days with no activity.
+# Every other day this runs one real database query through the REST API, the id of at most one
+# row of `sessions`. RLS shows a caller only their own rows, so with the anon key Postgres runs the
+# query and returns [] (no user data leaves the database).
+#
+# Needs two repository secrets (Settings > Secrets and variables > Actions):
+#   SUPABASE_URL       https://<project id>.supabase.co
+#   SUPABASE_ANON_KEY  the anon (or publishable) key: never the service_role key
+#
+# Run it by hand from the Actions tab ("Supabase keep-alive" > Run workflow).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # 09:17 UTC on odd days of the month, so never more than 2 days apart. Off the hour, when
+    # GitHub delays or drops fewer scheduled runs.
+    - cron: '17 9 */2 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query one row of sessions
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add the SUPABASE_URL and SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+          # A legacy anon key is a JWT and also goes in Authorization. A publishable key
+          # (sb_publishable_...) is not a JWT and goes in apikey only.
+          auth=()
+          case "$SUPABASE_ANON_KEY" in eyJ*) auth=(-H "Authorization: Bearer $SUPABASE_ANON_KEY") ;; esac
+          status=$(curl -sS -o body.json -w '%{http_code}' --retry 3 --retry-delay 20 \
+            -H "apikey: $SUPABASE_ANON_KEY" "${auth[@]}" \
+            "${SUPABASE_URL%/}/rest/v1/sessions?select=id&limit=1") || status=000
+          if [ "$status" != 200 ]; then
+            echo "::error::Supabase answered HTTP $status: $(head -c 300 body.json 2>/dev/null)"
+            exit 1
+          fi
+          echo "Supabase answered HTTP 200: the query ran."
