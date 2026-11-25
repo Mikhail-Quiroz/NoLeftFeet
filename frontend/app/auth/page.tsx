@@ -116,7 +116,8 @@ export default function AuthPage() {
           </Link>
         </div>
         <div className="absolute bottom-[58px] left-[clamp(20px,4vw,44px)] right-5 z-[2] text-white min-[881px]:bottom-[clamp(22px,5vh,48px)]">
-          <h1 className="font-display text-[clamp(2.2rem,8vw,3rem)] leading-[1.05] min-[881px]:text-[clamp(2.4rem,4.4vw,4rem)]">
+          {/* data-nosnippet: never the text of a search result (the user, 2026-11-25) */}
+          <h1 data-nosnippet className="font-display text-[clamp(2.2rem,8vw,3rem)] leading-[1.05] min-[881px]:text-[clamp(2.4rem,4.4vw,4rem)]">
             Ready to <span className="word text-ink">dance?</span>
           </h1>
           <p className="mt-3.5 hidden max-w-[26em] text-[1.08rem] text-white/90 min-[881px]:block">
