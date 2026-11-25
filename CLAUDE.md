@@ -425,7 +425,7 @@ FastAPI. Entry point: `backend/main.py` (adds monorepo root to `sys.path`).
 
 Next.js **16** + React 19 + Tailwind **4** (CSS-first, no tailwind.config.js). **Read `frontend/AGENTS.md` before editing frontend code** — this Next.js version has breaking API changes.
 
-- `app/layout.tsx`: server component; reads Supabase user for `<Navbar>` (top pill nav; on phones a bottom tab bar where the current tab grows into a pill of its page's colour with its name - Upload rose, Live gold, Sessions teal with white text - and the others are icons, animated; the user's choice over a raised Live button)
+- `app/layout.tsx`: server component; the fonts, the sky, and the Supabase user for `<Navbar>` (see "Navbar" below)
 - Routes: `/analyze` upload + results, `/live` camera coaching, `/diary` the sessions grid, `/session/[id]` one saved session
 - `middleware.ts`: protects `/analyze`, `/diary`, `/session/*`, `/live`; uses `getUser()` not `getSession()`
 - `lib/supabase.ts`: browser client (`createBrowserClient`)
@@ -473,24 +473,51 @@ shows; the Your rewrite column is theirs). How they write:
 - each move's "Specific scoring." fold starts closed, and a move picked on the score chart opens alone, closing the one opened before (`showMove`);
 - the sparkle under "Your strongest" is gone: measured on the user's 7 saved sessions, it added 40px of empty space under the video in 4 of them.
 
-**Design system** (`app/globals.css`): Rose & teal, from the user's reference app (chosen 2026-10-07). Friendly,
-rounded and playful: a soft rose page `paper` (#F8E3EB), cream `surface` cards, gold `sun` (#F5B13D) primary
-pills, ink `btn-dark` pills for the second action, `rose` / `teal` / `gold` / `sage` blocks, `text-ink`
-(#2A2224) / `text-muted` (#6E5C63). Legacy names keep their roles: `cocoa` is the dark feature card (deep teal),
-`olive` balances and praise (teal), `lilac`/`grape` turns and headline accents (rose). Headlines `font-display`
-(Bricolage Grotesque), everything else `font-sans` (Plus Jakarta Sans). Every text colour is checked against
-what it sits on (4.5:1, 3:1 for big headings); grey text is not used on rose or teal.
+**Design system** (`app/globals.css`): the vintage look, live since 2026-11-25. It was designed and approved as a
+static mockup in `Laptop Dance Platform/new-ui` (its README and front page are the reference) from the user's
+palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matte Light Red #D48D91, Bean #400D01.
+- **The page** is a pale Blue Dust sky behind everything (`components/ui/Sky.tsx`, in the layout): a WebGL wash
+  of slowly drifting rose, peach and dusty-blue patches with paper grain. On /auth the colour stays on the left.
+- **Type:** Prussian text, Playfair Display headlines (`font-display`, weight 400; an unlayered rule in
+  globals.css overrides old `font-bold`/`font-extrabold` on it), Inter for everything else. The user finds
+  small heavy italic Playfair "chunky": italic only for big words in a cream `.word` pill ("No Left Feet",
+  "dance?", "coaching").
+- **Surfaces:** cream cards (`.card`, #F8E6D6). `.band` is the pink band (rose into peach) on the ONE card that
+  matters most on a page: the sign-in card, Upload's "Analyze a clip", Live's session panel, the Sessions chart
+  header. The user: pink is "a beautiful gift of scarcity", never pink all around. `.frost` is frosted cream
+  over a video.
+- **Buttons:** Prussian ink is the one main action (`btn-dark`; `btn-sun` now looks the same); `btn-quiet` and
+  `btn-outline` for the rest.
+- **Token names are the old design's**, values remapped by role (comment at the top of globals.css):
+  `sun`/`cocoa`/`teal-deep` are Prussian, `gold` is Pip, `rose*` the matte red, `teal*`/`olive*` dusty blues,
+  `peach` Pistachio Shell. Don't use `bg-sun` as a light fill (it is ink now).
+- **The skeleton** is flat matte pink (#CD8C90, joints #B06E73), no outline or glow (`lib/live/pose.ts`), like
+  the website's own clips.
+- **The website's clips** are the user's own (`public/media/me/`, cut by `new-ui/tools/make_reel.py`; the user
+  agreed to make them public, 2026-11-25). `.gitignore` lets `frontend/public/media/**/*.mp4` through.
 
-- **Screens.** A page marks its root `data-screen` and the whole window takes the colour (CSS `:has()`, no
-  flash): `home` rose (Home, sign-in), `teal` (Sessions), `cream` (results: upload results, a saved session,
-  the Live summary; and Live itself, which the user wanted to look like a session's page); default blush. `<ScreenColor>` tints the phone's status bar to match. On rose
-  and teal the content sits in a `.sheet` (cream, rounded top; no grab handle, which the user read as a stray line) that runs to the bottom. Teal
-  screens carry faint diagonal stripes from the very top, behind the header.
 - **Live's detector readout** (raw signals, state machines, fps) shows only on a development server opened
   with `?debug` (e.g. `/live?debug`); the user found it in the way while dancing.
-- **Home** (`app/analyze/AnalyzeClient.tsx` + `HomeParts.tsx`): greeting and date, a dark "Start live coaching"
-  pill, Pip peeking over the sheet, the practice numbers, a gold "Analyze a clip" block, the latest session as
-  a teal player with a score ring.
+- **Live demo mode** (`/live?demo`, development server only): Start asks for a recorded video (or takes one
+  dropped on the page first) and coaches it in place of the camera: the same engine and GPU delegate in real
+  time, the reel recorded from the video, the summary when it ends. For the user's CAC video (2026-10-26).
+  Use tone-mapped files (`videos/blind/`, the reference clips), not the HDR originals.
+- **Front page** (`/`, signed out; `components/front/FrontPage.tsx` + its CSS module): the user's sketch. The
+  hero (headline, their fast clip with the move and its app score), a blurred wide clip that grows to full
+  screen with "A tool dedicated to making you a better dancer" as you scroll, then their note ("From Mikhail,
+  the dancer behind NoLeftFeet", their own words, verbatim) and "Ready to dance?". Scrolling is the browser's
+  own; only after you stop near the full-screen slide does the page ease onto it. Signed in, / goes to
+  /analyze; the installed app opens on /analyze (manifest) and never shows the front page.
+- **Navbar:** a cream pill at the top (Pip and name, the tabs, the account); on a phone the tabs are a floating
+  pill at the bottom where the current tab is an ink pill with its name. Hidden on / and /auth (their own
+  headers) and, on a phone, under anything marked `data-fullscreen` (Live while dancing).
+- **Home** (`app/analyze/AnalyzeClient.tsx` + `HomeParts.tsx`): the date, "Ready to dance?", then "Analyze a clip"
+  (band card, cream drop zone with three of the user's stills fanned) and a "Dance live" tile (their clip with
+  the skeleton) the same size side by side, then "Moves I can coach" and the tips. The user removed the
+  practice numbers and the latest session from this page ("it's already in Sessions").
+- **Live** (`app/live/LiveClient.tsx`): computer: the camera at its own proportions with the counts and the
+  controls on it, beside one band panel listing the moves as they happen. Phone: the camera fills the screen
+  (`data-fullscreen`); the count at the top opens the list as a sheet over the camera.
 - **Results** (`components/results/Results.tsx`): a big score, three tall stat tiles, the video beside "Work on
   this first" / "Your strongest", and `ScoreLine` (scored moves as a smooth line, change bubbles, the lowest
   move's score in a dark tag).
@@ -500,15 +527,17 @@ what it sits on (4.5:1, 3:1 for big headings); grey text is not used on rose or 
   its dark control shade stayed up. Full screen takes the whole player (video, skeleton, "Hide skeleton"),
   and the controls fade after 2.2 s without the pointer moving - in full screen even while paused. An
   iPhone has no full screen for page elements, so there the player fills the window (`fixed inset-0`).
-- **Sessions** (`app/diary/SessionsClient.tsx`): teal with a Latest / Top scores toggle, a podium for the best
-  three, tinted cards on the sheet (rows on a phone).
-- Component classes: `btn btn-sun|btn-dark|btn-outline|btn-quiet`, `chip`, `field`, `eyebrow`, `icon-btn`,
-  `sheet`, `stripes`. Layout grids use `grid-cols-1` / `minmax(0, …)` columns so one-line text truncates
+- **Sessions** (`app/diary/SessionsClient.tsx`): "Score over time" (band header with best, average and change
+  since the first; a line of every session's score, each dot opens it), then rows (`SessionRow`: thumbnail,
+  name with a Live tag, date and moves, score, rename/delete menu) grouped by month, or ranked for Top scores.
+- Component classes: `btn btn-dark|btn-outline|btn-quiet`, `card`, `band`, `frost`, `word`, `chip`, `field`,
+  `eyebrow`, `icon-btn`, `stage`. Layout grids use `grid-cols-1` / `minmax(0, …)` columns so one-line text truncates
   instead of widening the page on a phone.
-- Move families have fixed colours (leaps gold #E3901F, turns rose #A6354F, balances & kicks teal #2E9E86: `bg-chart-*`
-  and `FAMILY_FILL` for marks, `FAMILY_STYLE` in `components/ui/MoveIcon.tsx` for badges), checked with the
-  dataviz palette validator. Icons are inline SVG (`components/ui/Icon.tsx`); the mascot Pip is
-  `components/ui/Mascot.tsx` (gold by default; the app icon is gold Pip on rose).
+- Move families have fixed colours (leaps ochre #C98F2E, turns rose #B5616B, balances & kicks dust blue #4F7A96:
+  `bg-chart-*` and `FAMILY_FILL` for marks, `FAMILY_STYLE` in `components/ui/MoveIcon.tsx` for badges); every
+  chart that uses them also labels its points. Icons are inline SVG (`components/ui/Icon.tsx`); the mascot Pip
+  is `components/ui/Mascot.tsx` (muted gold #E9B44C on the site; tints from `--pip-*` in globals.css). The app
+  icon is the user's PFP: gold Pip (#F5B13D) on a flat pink tile #E07989 (`scripts/make-app-icons.mjs`).
 
 ### Supabase schema
 

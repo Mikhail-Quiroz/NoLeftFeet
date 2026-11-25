@@ -208,7 +208,7 @@ function Summary({ report }: { report: SessionReport }) {
 /** What to work on first: the most fundamental correction, and where it first happened. */
 function FocusCard({ report, onSeek }: { report: SessionReport; onSeek: (s: number) => void }) {
   return (
-    <div className="flex h-full flex-col gap-3 rounded-[var(--radius-card)] bg-sun-soft p-6">
+    <div className="flex h-full flex-col gap-3 rounded-[var(--radius-card)] bg-peach p-6">
       <p className="eyebrow text-cocoa">Work on this first</p>
       {report.focus ? (
         <>

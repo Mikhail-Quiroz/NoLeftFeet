@@ -8,7 +8,6 @@ import { LOCAL_MODE } from '@/lib/local-mode'
 import { deleteAccount } from '@/lib/sessions'
 import { MIN_AGE, ageOn } from '@/lib/age'
 import Mascot from '@/components/ui/Mascot'
-import ScreenColor from '@/components/ui/ScreenColor'
 
 // The first sign-in's one-time step (lib/age.ts), whatever the sign-in method: a date of birth, asked
 // without saying what age is needed, and the filming permission. Under 13 the account is deleted on
@@ -60,8 +59,7 @@ export default function WelcomePage() {
   }
 
   return (
-    <div data-screen="home" className="mx-auto flex min-h-[calc(100vh-80px)] w-full max-w-md flex-col justify-center px-4 py-10">
-      <ScreenColor color="#E76E84" />
+    <div className="mx-auto flex min-h-[calc(100vh-80px)] w-full max-w-md flex-col justify-center px-4 py-10">
       <Mascot color="sun" width={120} look={1} className="relative z-0 mx-auto -mb-5 animate-bob" />
       <form onSubmit={submit} className="card relative z-10 w-full space-y-5 p-6 sm:p-8">
         <div>

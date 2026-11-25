@@ -9,7 +9,6 @@ import Results from '@/components/results/Results'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
-import ScreenColor from '@/components/ui/ScreenColor'
 
 export default function SessionPage() {
   const params = useParams()
@@ -104,8 +103,7 @@ export default function SessionPage() {
   }
 
   return (
-    <div data-screen="cream" className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-      <ScreenColor color="#F8F3DE" />
+    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       {confirmDelete && (
         <ConfirmModal
           title="Delete session?"

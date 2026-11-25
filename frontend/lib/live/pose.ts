@@ -74,10 +74,10 @@ const CONNECTIONS: ReadonlyArray<readonly [number, number]> = [
 ]
 
 const VIS_THRESH = 0.5
-// The app's sunny yellow, with a dark outline so it reads on any background.
-const CLR_BONE = '#FBB829'
-const CLR_JOINT = '#FFFFFF'
-const CLR_OUTLINE = '#1E1C19'
+// The vintage look's skeleton (the user's choice, 2026-11-13): flat matte pink lines and joints, no outline
+// or glow (a glowing one read as "neon"), the same as on the website's videos. The face's points are left out.
+const CLR_BONE = '#CD8C90'
+const CLR_JOINT = '#B06E73'
 
 /**
  * Draw the skeleton onto a canvas that overlays a MIRRORED video preview.
@@ -101,9 +101,15 @@ export function drawSkeleton(
     x: origin.x + (mirror ? 1 - lm.x : lm.x) * width,
     y: origin.y + lm.y * height,
   })
+  // Thicker on a bigger picture, so it reads the same on a phone and in full screen.
+  const lw = Math.max(2.5, Math.min(5, height / 180))
 
+  ctx.save()
+  ctx.globalAlpha = 0.92
   ctx.lineCap = 'round'
-
+  ctx.strokeStyle = CLR_BONE
+  ctx.lineWidth = lw
+  ctx.beginPath()
   for (const [a, b] of CONNECTIONS) {
     const la = landmarks[a]
     const lb = landmarks[b]
@@ -111,29 +117,19 @@ export function drawSkeleton(
     if ((la.visibility ?? 1) < VIS_THRESH || (lb.visibility ?? 1) < VIS_THRESH) continue
     const pa = px(la)
     const pb = px(lb)
-    ctx.strokeStyle = CLR_OUTLINE
-    ctx.lineWidth = 6
-    ctx.beginPath()
     ctx.moveTo(pa.x, pa.y)
     ctx.lineTo(pb.x, pb.y)
-    ctx.stroke()
-    ctx.strokeStyle = CLR_BONE
-    ctx.lineWidth = 3
-    ctx.beginPath()
-    ctx.moveTo(pa.x, pa.y)
-    ctx.lineTo(pb.x, pb.y)
-    ctx.stroke()
   }
+  ctx.stroke()
 
-  for (const lm of landmarks) {
+  ctx.fillStyle = CLR_JOINT
+  for (let i = 11; i < landmarks.length; i++) {
+    const lm = landmarks[i]
     if ((lm.visibility ?? 1) < VIS_THRESH) continue
     const p = px(lm)
-    ctx.fillStyle = CLR_JOINT
-    ctx.strokeStyle = CLR_OUTLINE
-    ctx.lineWidth = 1.5
     ctx.beginPath()
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2)
+    ctx.arc(p.x, p.y, lw * 0.95, 0, Math.PI * 2)
     ctx.fill()
-    ctx.stroke()
   }
+  ctx.restore()
 }

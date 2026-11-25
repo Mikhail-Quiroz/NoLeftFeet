@@ -12,3 +12,6 @@ outputs/
 *.npz
 models/
 frontend/public/mediapipe/
+
+# The website's own clips (the user's, cut by new-ui/tools/make_reel.py): the front page, sign-in and Upload.
+!frontend/public/media/**/*.mp4

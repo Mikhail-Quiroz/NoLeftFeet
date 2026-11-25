@@ -1,14 +1,12 @@
 'use client'
-// Home's pieces (the upload page before a clip is picked): the greeting, the practice numbers, the
-// latest session as a little player, and what the coach knows. The upload block itself stays in
-// AnalyzeClient, which owns the file and the analysis.
+// Upload's pieces (before a clip is picked), in the vintage look: the Dance live tile beside the upload
+// card, what the coach knows, and the tips. The upload card itself stays in AnalyzeClient, which owns
+// the file and the analysis. The user took the practice numbers and the latest session off this page
+// (2026-11-20: "it's already in Sessions"; the page needed less text and more to look at).
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { COACHED_MOVES, FAMILY_LABEL, MOVE_LABEL } from '@/lib/moves'
-import { displayTitle, formatDate, type SessionSummary } from '@/lib/sessions'
-import Icon, { type IconName } from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
-import { FAMILY_STYLE } from '@/components/ui/MoveIcon'
+import Icon from '@/components/ui/Icon'
 
 /** "Good evening" and today's date, read on this device (so not at build time). */
 export function useToday(): { greeting: string; date: string } | null {
@@ -24,137 +22,131 @@ export function useToday(): { greeting: string; date: string } | null {
   return today
 }
 
-const moveTotal = (s: SessionSummary) => Object.values(s.move_counts ?? {}).reduce((a, b) => a + b, 0)
+// The sample clip's pose, saved by new-ui/tools/make_pose.py: per frame, 33 landmarks as x, y (0-1000 of
+// the frame) and visibility (0-100).
+interface SampleTrack { fps: number; w: number; h: number; n: number; frames: number[][] }
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24],
+  [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]]
+const JOINTS = [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 
-/** The three numbers under "Ready to dance?": sessions, average score, moves coached. */
-export function PracticeStats({ sessions, loading }: { sessions: SessionSummary[]; loading: boolean }) {
-  const scored = sessions.filter((s) => typeof s.overall_score === 'number')
-  const avg = scored.length ? Math.round(scored.reduce((a, s) => a + (s.overall_score ?? 0), 0) / scored.length) : null
-  const moves = sessions.reduce((a, s) => a + moveTotal(s), 0)
-  const items: Array<{ icon: IconName; tint: string; label: string; value: string }> = [
-    { icon: 'grid', tint: 'bg-teal-soft text-teal-deep', label: 'Sessions', value: loading ? '…' : String(sessions.length) },
-    { icon: 'sparkle', tint: 'bg-rose-soft text-rose-deep', label: 'Average score', value: loading ? '…' : avg === null ? '–' : String(avg) },
-    { icon: 'leap', tint: 'bg-gold-soft text-ink', label: 'Moves coached', value: loading ? '…' : String(moves) },
-  ]
-  return (
-    <dl className="grid grid-cols-3 gap-2 sm:gap-4">
-      {items.map((it) => (
-        <div key={it.label} className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${it.tint}`}>
-            <Icon name={it.icon} size={20} />
-          </span>
-          <div className="min-w-0">
-            <dt className="truncate text-xs font-semibold text-muted">{it.label}</dt>
-            <dd className="font-display text-2xl font-extrabold leading-tight tabular-nums">{it.value}</dd>
-          </div>
-        </div>
-      ))}
-    </dl>
-  )
+/** The pose of a sample clip drawn over it as it plays: flat matte pink lines and joints. */
+function useSampleSkeleton(video: React.RefObject<HTMLVideoElement | null>, canvas: React.RefObject<HTMLCanvasElement | null>, poseUrl: string) {
+  useEffect(() => {
+    const v = video.current, c = canvas.current
+    const ctx = c?.getContext('2d')
+    if (!v || !c || !ctx) return
+    let track: SampleTrack | null = null
+    let raf = 0
+    let alive = true
+    fetch(poseUrl).then((r) => r.json()).then((t: SampleTrack) => { track = t }).catch(() => {})
+    const draw = () => {
+      if (!alive) return
+      raf = requestAnimationFrame(draw)
+      if (!track) return
+      const dpr = Math.min(2, devicePixelRatio || 1)
+      const W = c.clientWidth, H = c.clientHeight
+      if (!W || !H) return
+      if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr) }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.clearRect(0, 0, W, H)
+      const f = (v.currentTime || 0) * track.fps
+      const i = Math.max(0, Math.min(track.n - 1, Math.floor(f)))
+      const a = track.frames[i], b = track.frames[Math.min(track.n - 1, i + 1)] ?? a
+      if (!a) return
+      const p = a.map((x, j) => x + (b[j] - x) * (f - i))
+      // object-fit: cover, at the video's object-position
+      const s = Math.max(W / track.w, H / track.h)
+      const pos = getComputedStyle(v).objectPosition.split(' ').map((x) => parseFloat(x) / 100)
+      const ox = (W - track.w * s) * (Number.isNaN(pos[0]) ? 0.5 : pos[0])
+      const oy = (H - track.h * s) * (Number.isNaN(pos[1]) ? 0.5 : pos[1])
+      const pt = (j: number) => ({ x: ox + (p[j * 3] / 1000) * track!.w * s, y: oy + (p[j * 3 + 1] / 1000) * track!.h * s, v: p[j * 3 + 2] })
+      const pts = Array.from({ length: 33 }, (_, j) => pt(j))
+      const ys = JOINTS.map((j) => pts[j].y)
+      const lw = Math.max(2, Math.min(4, (Math.max(...ys) - Math.min(...ys)) / 110))
+      ctx.globalAlpha = 0.9
+      ctx.lineCap = 'round'
+      ctx.strokeStyle = '#CD8C90'
+      ctx.lineWidth = lw
+      ctx.beginPath()
+      for (const [m, n] of BONES) {
+        if (pts[m].v < 50 || pts[n].v < 50) continue
+        ctx.moveTo(pts[m].x, pts[m].y); ctx.lineTo(pts[n].x, pts[n].y)
+      }
+      ctx.stroke()
+      ctx.fillStyle = '#B06E73'
+      for (const j of JOINTS) {
+        if (pts[j].v < 50) continue
+        ctx.beginPath(); ctx.arc(pts[j].x, pts[j].y, lw * 0.95, 0, Math.PI * 2); ctx.fill()
+      }
+      ctx.globalAlpha = 1
+    }
+    raf = requestAnimationFrame(draw)
+    return () => { alive = false; cancelAnimationFrame(raf) }
+  }, [video, canvas, poseUrl])
 }
 
-/** A score as a ring: gold arc on a pale track, the number in the middle. */
-export function ScoreRing({ score, size = 84, track = 'rgb(255 253 244 / 0.25)' }: { score: number | null; size?: number; track?: string }) {
-  const r = 40
-  const c = 2 * Math.PI * r
-  const f = score === null ? 0 : Math.max(0, Math.min(100, score)) / 100
+/** The way into Live, the same size as the upload card: the user dancing, with the skeleton on. */
+export function LiveTile() {
+  const video = useRef<HTMLVideoElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  useSampleSkeleton(video, canvas, '/media/me/session.pose.json')
   return (
-    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx="50" cy="50" r={r} fill="none" stroke={track} strokeWidth="9" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-gold)" strokeWidth="9" strokeLinecap="round"
-          strokeDasharray={`${c * f} ${c}`} />
-      </svg>
-      <span className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <span className="font-display text-2xl font-extrabold">{score ?? '–'}</span>
-        <span className="mt-0.5 text-[10px] font-bold opacity-80">/100</span>
-      </span>
-    </span>
-  )
-}
-
-/** The newest session, like a player: its score, its name, a big play button. */
-export function LatestSession({ session, loading }: { session: SessionSummary | undefined; loading: boolean }) {
-  return (
-    <section className="relative overflow-hidden rounded-[2rem] bg-teal-deep p-5 text-surface sm:p-6" aria-label="Latest session">
-      {/* the reference's curved bands, as two soft circles */}
-      <span aria-hidden className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-teal-light/40" />
-      <span aria-hidden className="absolute -bottom-24 -left-10 h-48 w-48 rounded-full bg-teal/60" />
-      <div className="relative">
-        <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow text-teal-soft">Latest session</p>
-          <Link href="/diary" className="flex items-center gap-1 text-sm font-bold text-surface hover:underline">
-            All sessions <Icon name="arrowRight" size={16} />
-          </Link>
-        </div>
-        {loading ? (
-          <p className="mt-4 text-teal-soft">Loading…</p>
-        ) : !session ? (
-          <div className="mt-3 flex items-center gap-4">
-            <Mascot color="olive" width={84} mood="sleepy" />
-            <p className="text-teal-soft">Your saved sessions will show up here.</p>
-          </div>
-        ) : (
-          <div className="mt-4 flex items-center gap-4">
-            <ScoreRing score={session.overall_score ?? null} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-display text-xl font-extrabold">{displayTitle(session.title)}</p>
-              <p className="text-sm text-teal-soft">
-                {formatDate(session.created_at)}
-                {moveTotal(session) > 0 && ` · ${moveTotal(session)} move${moveTotal(session) === 1 ? '' : 's'}`}
-              </p>
-            </div>
-            <Link
-              href={`/session/${session.id}`}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-surface text-teal-deep ring-[6px] ring-teal-light/60 transition-transform hover:scale-105"
-              aria-label={`Open ${displayTitle(session.title)}`}
-            >
-              <Icon name="play" size={22} />
-            </Link>
-          </div>
-        )}
+    <Link href="/live" aria-label="Start live coaching" className="group relative block overflow-hidden rounded-[2.25rem] shadow-[var(--shadow)]">
+      <div className="stage absolute inset-0 rounded-[inherit]">
+        <video ref={video} src="/media/me/session.mp4" poster="/media/me/session.jpg" muted loop playsInline autoPlay preload="metadata" style={{ objectPosition: '50% 40%' }} />
+        <canvas ref={canvas} />
       </div>
-    </section>
+      <span className="frost absolute left-3 top-3 z-[2] inline-flex items-center gap-[7px] rounded-full px-3 py-1.5 text-[0.8rem] font-semibold">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-[#D9485E]" aria-hidden /> Live
+      </span>
+      <div className="frost absolute inset-x-2.5 bottom-2.5 z-[2] flex items-center gap-3 rounded-[22px] py-3 pl-[18px] pr-3">
+        <div>
+          <h3 className="font-display text-[1.3rem] font-medium leading-[1.15]">Dance live</h3>
+          <p className="text-[0.88rem] text-muted">I call out corrections as you go.</p>
+        </div>
+        <span className="ml-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-ink text-[#F8E6D6] transition-transform duration-300 group-hover:translate-x-[3px]">
+          <Icon name="arrowRight" size={20} />
+        </span>
+      </div>
+    </Link>
   )
 }
 
 export function CoachedMoves() {
   return (
-    <section className="rounded-[var(--radius-card)] bg-sage p-5 sm:p-6">
-      <h2 className="font-display text-xl font-extrabold">Moves I can coach</h2>
-      <p className="mt-1 text-sm text-muted">
-        I can identify and analyze the following moves.
-      </p>
-      {COACHED_MOVES.map((g) => (
-        <div key={g.family} className="mt-4">
-          <p className="eyebrow mb-2">{FAMILY_LABEL[g.family]}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {g.moves.map((m) => (
-              <span key={m} className={`chip ${FAMILY_STYLE[g.family].badge}`}>
-                {m === 'jump' ? 'Straight jump' : MOVE_LABEL[m]}
-              </span>
-            ))}
+    <section className="card rounded-[2.25rem] p-[clamp(20px,3vw,26px)]">
+      <h2 className="font-display text-[1.3rem] font-medium leading-tight">Moves I can coach</h2>
+      <p className="text-muted">I can identify and analyze the following moves.</p>
+      <div className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-3 md:gap-5">
+        {COACHED_MOVES.map((g) => (
+          <div key={g.family}>
+            <h3 className="mb-2.5 font-display text-[1.05rem] font-medium leading-tight">{FAMILY_LABEL[g.family]}</h3>
+            <ul className="flex flex-wrap gap-[7px]">
+              {g.moves.map((m) => (
+                <li key={m} className="chip bg-teal-light/55">{m === 'jump' ? 'Straight jump' : MOVE_LABEL[m]}</li>
+              ))}
+            </ul>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   )
 }
 
-export function Tips({ className = '' }: { className?: string }) {
+export function Tips() {
   return (
-    <section className={`rounded-[var(--radius-card)] bg-rose-soft p-5 sm:p-6 ${className}`}>
-      <h2 className="font-display text-xl font-extrabold">For the best critiques</h2>
-      <ul className="mt-3 space-y-2 text-sm">
+    <section className="card rounded-[2.25rem] p-[clamp(20px,3vw,26px)]">
+      <p className="eyebrow">For the best critiques</p>
+      <ul className="mt-2.5 grid grid-cols-1 gap-x-5 gap-y-2.5 md:grid-cols-2">
         {[
           'Keep your whole body in frame',
           'One dancer and a steady camera',
           'As our pose tracker is limited, face the side for leaps, arabesques and front battements. Face the front for tilts, russians and everything else.',
           'Keep filming for at least 1 second after your last move.',
         ].map((t) => (
-          <li key={t} className="flex items-start gap-2">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface text-rose-deep">
-              <Icon name="check" size={13} strokeWidth={3} />
+          <li key={t} className="flex items-start gap-2.5 text-[0.9rem]">
+            <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-ink text-[#F8E6D6]">
+              <Icon name="check" size={12} strokeWidth={3} />
             </span>
             {t}
           </li>

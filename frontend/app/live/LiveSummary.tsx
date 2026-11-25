@@ -14,7 +14,6 @@ import { saveSession, useAuthToken } from '@/lib/sessions'
 import Results from '@/components/results/Results'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
-import ScreenColor from '@/components/ui/ScreenColor'
 
 /** Everything a finished /live session leaves behind, on the session clock (performance.now()). */
 export interface LiveSessionData {
@@ -158,8 +157,7 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
   }
 
   return (
-    <div data-screen="cream" className="space-y-6">
-      <ScreenColor color="#F8F3DE" />
+    <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Live session · today at {when}</p>
