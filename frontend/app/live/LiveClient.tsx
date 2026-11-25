@@ -577,7 +577,7 @@ export default function LiveClient() {
         <div>
           <p className="eyebrow">Practice with your camera</p>
           <h1 className="mt-1 font-display text-[clamp(2.4rem,5.6vw,4rem)] leading-[1.05]">
-            Live <span className="word">coaching</span>
+            Live coaching
           </h1>
           <p className="mt-2 max-w-md text-muted">After live coaching, a session summary will be given.</p>
         </div>

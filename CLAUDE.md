@@ -481,7 +481,7 @@ palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matt
 - **Type:** Prussian text, Playfair Display headlines (`font-display`, weight 400; an unlayered rule in
   globals.css overrides old `font-bold`/`font-extrabold` on it), Inter for everything else. The user finds
   small heavy italic Playfair "chunky": italic only for big words in a cream `.word` pill ("No Left Feet",
-  "dance?", "coaching").
+  "dance?"). Not on "Live coaching": the user had that pill removed.
 - **Surfaces:** cream cards (`.card`, #F8E6D6). `.band` is the pink band (rose into peach) on the ONE card that
   matters most on a page: the sign-in card, Upload's "Analyze a clip", Live's session panel, the Sessions chart
   header. The user: pink is "a beautiful gift of scarcity", never pink all around. `.frost` is frosted cream
