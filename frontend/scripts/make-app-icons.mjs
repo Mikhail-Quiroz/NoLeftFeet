@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer-core'
 
 const FRONTEND = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const TILE = '#E76E84'
+const TILE = '#E07989'   // a third of the way from the old #E76E84 to the site's rose (the user, 2026-11-20: "barely change it")
 const PIP = '#F5B13D'
 const INK = '#1E1C19'
 

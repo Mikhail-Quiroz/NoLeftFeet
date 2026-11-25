@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import ScreenColor from '@/components/ui/ScreenColor'
 import { CONTACT_EMAIL, PRIVACY_EFFECTIVE } from '@/lib/legal'
 
 // The privacy policy the App Store and Google Play link to, open to everyone (the middleware guards
@@ -25,8 +24,7 @@ const list = 'list-disc space-y-2 pl-5 leading-relaxed marker:text-muted'
 
 export default function PrivacyPage() {
   return (
-    <div data-screen="cream" className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-      <ScreenColor color="#F8F3DE" />
+    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
       <header className="space-y-3">
         <p className="eyebrow">Effective {PRIVACY_EFFECTIVE}</p>
         <h1 className="font-display text-5xl font-extrabold leading-[0.95] tracking-tight">Privacy policy</h1>

@@ -1,23 +1,27 @@
 'use client'
-// Session cards with rename / delete, and the dialogs they open. Used by the Sessions page and the
-// "recent sessions" row on the upload page.
+// Session rows with rename / delete, and the dialogs they open (the Sessions page; the dialogs are also
+// used by the account menu).
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { deleteSession, displayTitle, formatDate, renameSession, type SessionSummary } from '@/lib/sessions'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
 
-export function SessionCard({
+/**
+ * One session as a row: a thumbnail, its name (with a Live tag for live sessions), the date and number of
+ * moves, and the score. The whole row opens the session; the menu button renames or deletes it.
+ */
+export function SessionRow({
   session,
+  rank,
   onRename,
   onDelete,
-  tint = 'bg-surface',
 }: {
   session: SessionSummary
+  /** Its place in the Top scores order, shown before the name. */
+  rank?: number
   onRename?: (s: SessionSummary) => void
   onDelete?: (s: SessionSummary) => void
-  /** The card's colour class (Sessions cycles rose, gold and teal tints). */
-  tint?: string
 }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [thumbOk, setThumbOk] = useState(true)
@@ -33,57 +37,57 @@ export function SessionCard({
   }, [menuOpen])
 
   const moves = Object.values(session.move_counts ?? {}).reduce((a, b) => a + b, 0)
+  const title = displayTitle(session.title)
+  const live = /^live session/i.test(title)
 
   return (
-    <div className={`group relative overflow-hidden rounded-[var(--radius-card)] p-2.5 transition-transform hover:-translate-y-0.5 ${tint}`}>
-      {/* A row on a phone, so a list of them scans quickly; a picture card from 420 px up. */}
-      <Link href={`/session/${session.id}`} className="flex items-center gap-3 rounded-[1.25rem] focus-visible:outline-3 focus-visible:outline-grape min-[420px]:block">
-        <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-[1.25rem] bg-sunken min-[420px]:aspect-[4/3] min-[420px]:w-auto">
-          {session.thumb_url && thumbOk ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={session.thumb_url}
-              alt=""
-              className="h-full w-full object-cover"
-              loading="lazy"
-              onError={() => setThumbOk(false)}
-            />
-          ) : (
-            <div className="flex h-full items-end justify-center">
-              <Mascot color="sand" width={96} mood="sleepy" className="h-auto w-16 min-[420px]:w-24" />
-            </div>
-          )}
-          {session.overall_score !== null && session.overall_score !== undefined && (
-            <span className="absolute left-2 top-2 chip bg-surface font-extrabold" aria-label={`Score ${session.overall_score}`}>
-              {session.overall_score}
-            </span>
-          )}
-        </div>
-        <div className="min-w-0 flex-1 py-1 pr-12 min-[420px]:px-1.5 min-[420px]:pb-1 min-[420px]:pr-1.5 min-[420px]:pt-3">
-          <p className="truncate font-bold">{displayTitle(session.title)}</p>
-          <p className="text-sm text-muted">
+    <li className="group/row relative grid grid-cols-[84px_minmax(0,1fr)_2.6em_2.25rem] items-center gap-3 rounded-[18px] p-2.5 transition-colors hover:bg-ink/[0.05] sm:grid-cols-[112px_minmax(0,1fr)_3.2em_2.25rem] sm:gap-4 [&+&]:before:absolute [&+&]:before:inset-x-3 [&+&]:before:top-0 [&+&]:before:h-px [&+&]:before:bg-line [&+&]:hover:before:opacity-0">
+      {/* The whole row opens the session (the menu sits above this link). */}
+      <Link href={`/session/${session.id}`} className="absolute inset-0 z-[1] rounded-[18px] focus-visible:outline-3 focus-visible:outline-rose" aria-label={`${title}, ${formatDate(session.created_at)}`} />
+      <div className="aspect-[16/10] overflow-hidden rounded-xl bg-[#6C7F8E]">
+        {session.thumb_url && thumbOk ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={session.thumb_url} alt="" className="h-full w-full object-cover" loading="lazy" onError={() => setThumbOk(false)} />
+        ) : (
+          <div className="flex h-full items-end justify-center">
+            <Mascot color="sand" width={64} mood="sleepy" className="h-auto w-12" />
+          </div>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="flex min-w-0 items-center gap-2">
+          {rank !== undefined && <span className="shrink-0 font-display text-base font-medium text-rose-deep">#{rank}</span>}
+          <span className="truncate font-display text-[1.15rem] font-medium leading-tight">{title.replace(/^live session/i, 'Live session')}</span>
+          {live && <span className="band hidden shrink-0 rounded-full px-2 py-0.5 text-[0.72rem] font-semibold sm:inline">Live</span>}
+        </p>
+        {/* On a phone the Live tag moves down here, so the name keeps its room. */}
+        <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[0.88rem] text-muted">
+          {live && <span className="band shrink-0 rounded-full px-1.5 py-px text-[0.68rem] font-semibold text-ink sm:hidden">Live</span>}
+          <span className="truncate">
             {formatDate(session.created_at)}
             {moves > 0 && ` · ${moves} move${moves === 1 ? '' : 's'}`}
-          </p>
-        </div>
-      </Link>
-
-      {(onRename || onDelete) && (
-        <div ref={menuRef} className="absolute right-4 top-4">
+          </span>
+        </p>
+      </div>
+      <span className="text-right font-display text-[1.6rem] leading-none tabular-nums sm:text-[1.75rem]" aria-label={session.overall_score === null ? 'Not scored' : `Score ${session.overall_score}`}>
+        {session.overall_score ?? '–'}
+      </span>
+      {(onRename || onDelete) ? (
+        <div ref={menuRef} className="relative z-[2]">
           <button
             onClick={() => setMenuOpen((o) => !o)}
-            className="icon-btn h-9 w-9 bg-surface/90 backdrop-blur"
-            aria-label={`Options for ${displayTitle(session.title)}`}
+            className="icon-btn h-9 w-9 bg-transparent text-muted hover:bg-ink/[0.07]"
+            aria-label={`Options for ${title}`}
             aria-expanded={menuOpen}
           >
             <Icon name="more" size={18} />
           </button>
           {menuOpen && (
-            <div className="absolute right-0 z-20 mt-2 w-40 card p-1.5 shadow-[0_12px_32px_rgba(30,28,25,0.16)]">
+            <div className="card absolute right-0 z-20 mt-1 w-40 rounded-[1.1rem] p-1.5">
               {onRename && (
                 <button
                   onClick={() => { setMenuOpen(false); onRename(session) }}
-                  className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold hover:bg-sunken"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium hover:bg-ink/[0.07]"
                 >
                   <Icon name="pencil" size={16} /> Rename
                 </button>
@@ -91,7 +95,7 @@ export function SessionCard({
               {onDelete && (
                 <button
                   onClick={() => { setMenuOpen(false); onDelete(session) }}
-                  className="flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-sm font-semibold text-berry hover:bg-blush"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-berry hover:bg-blush"
                 >
                   <Icon name="trash" size={16} /> Delete
                 </button>
@@ -99,8 +103,8 @@ export function SessionCard({
             </div>
           )}
         </div>
-      )}
-    </div>
+      ) : <span />}
+    </li>
   )
 }
 
