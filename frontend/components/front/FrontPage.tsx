@@ -239,7 +239,8 @@ export default function FrontPage() {
 
             <div className={`${s.close} ${s.rv}`}>
               <Mascot width={116} />
-              <h2>Ready to <span className={s.word}>dance?</span></h2>
+              {/* data-nosnippet: never the text of a search result (the user, 2026-11-25) */}
+              <h2 data-nosnippet>Ready to <span className={s.word}>dance?</span></h2>
               <div className={s.actions}>
                 <Link className={`${s.btn} ${s.btnInk} ${s.btnLg}`} href="/auth?mode=signup">Create your account</Link>
                 <Link className={`${s.btn} ${s.btnCream} ${s.btnLg}`} href="/auth">Log in</Link>
