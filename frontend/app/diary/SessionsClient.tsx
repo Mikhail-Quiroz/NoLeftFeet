@@ -146,7 +146,8 @@ function ScoreOverTime({ sessions }: { sessions: SessionSummary[] }) {
   const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
   const change = scores.at(-1)! - scores[0]
   const kpis: Array<[string, string]> = [[String(best), 'best'], [String(avg), 'average']]
-  if (scored.length > 1) kpis.push([`${change > 0 ? '+' : ''}${change}`, 'since your first'])
+  // Only an improvement is shown (the user, 2026-11-25): a drop since the first session is left out.
+  if (scored.length > 1 && change > 0) kpis.push([`+${change}`, 'since your first'])
 
   return (
     <section className="card overflow-hidden rounded-[2.25rem] p-0" aria-label="Score over time">
