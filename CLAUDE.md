@@ -502,7 +502,8 @@ palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matt
   dropped on the page first) and coaches it in place of the camera: the same engine and GPU delegate in real
   time, the reel recorded from the video, the summary when it ends. For the user's CAC video (2026-10-26).
   Use tone-mapped files (`videos/blind/`, the reference clips), not the HDR originals.
-- **The sign-in page's live demo** ("See a live demo" over the /auth video, `components/front/LiveDemo.tsx`):
+- **The live demo** (`components/front/LiveDemo.tsx`; "See a live demo": a pill on the front page's hero video,
+  a button over the /auth video, a quiet button beside Live's Start; never a third button in a row of CTAs):
   the user's `session.mp4` on a copy of Live's screen (skeleton, counts, the newest cue, the moves listed as they
   happen). Its coaching comes from the engine's measurements of those five moves on the original full-length
   videos, stored in the file and turned into cues by `feedbackFor`. If a detector or metric changes, measure them
