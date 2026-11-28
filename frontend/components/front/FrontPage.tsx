@@ -1,6 +1,6 @@
 'use client'
 // The front page (signed out), ported from the user's approved design (new-ui/index.html). Their own
-// clips: media/me/hero.mp4 (fast cuts, the pose drawn on in pink, each move's real app score in the tag)
+// clips: media/me/hero.mp4 (fast cuts, the pose drawn on in pink)
 // and media/me/wide.mp4 (slower, shown blurred), both cut by new-ui/tools/make_reel.py.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -27,9 +27,6 @@ export default function FrontPage() {
   const fastRef = useRef<HTMLVideoElement>(null)
   const tintRef = useRef<HTMLDivElement>(null)
   const taglineRef = useRef<HTMLHeadingElement>(null)
-  const tagRef = useRef<HTMLDivElement>(null)
-  const tagScoreRef = useRef<HTMLElement>(null)
-  const tagMoveRef = useRef<HTMLSpanElement>(null)
   const getRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -94,28 +91,6 @@ export default function FrontPage() {
       render()
     }
 
-    // The fast video's tag: which move is on screen and the score the app gave that clip.
-    let shown = -1, tagTimer = 0, alive = true
-    fetch('/media/me/hero.json').then((r) => r.json()).then((cuts: Array<{ start: number; end: number; move: string; score: number }>) => {
-      const tick = () => {
-        if (!alive) return
-        const t = fast.currentTime
-        const i = cuts.findIndex((c) => t >= c.start && t < c.end)
-        if (i >= 0 && i !== shown) {
-          shown = i
-          tagRef.current?.classList.add(s.tagOut)
-          tagTimer = window.setTimeout(() => {
-            if (tagMoveRef.current) tagMoveRef.current.textContent = cuts[i].move
-            if (tagScoreRef.current) tagScoreRef.current.textContent = String(cuts[i].score)
-            tagRef.current?.classList.remove(s.tagOut)
-          }, 100)
-        }
-        if ('requestVideoFrameCallback' in fast) fast.requestVideoFrameCallback(tick)
-        else requestAnimationFrame(tick)
-      }
-      tick()
-    }).catch(() => { if (tagRef.current) tagRef.current.hidden = true })
-
     // Scrolling is the browser's own, like any normal page: nothing is slowed down, held back or carried on.
     // The one exception comes only after you stop: if you stop while the full-screen slide ("A tool dedicated
     // to...") mostly fills the screen, the page eases onto it. Any wheel, touch, key or click during that ease
@@ -163,8 +138,7 @@ export default function FrontPage() {
 
     measure()
     return () => {
-      alive = false
-      stopPull(); clearTimeout(idle); clearTimeout(tagTimer)
+      stopPull(); clearTimeout(idle)
       removeEventListener('wheel', userMoved)
       removeEventListener('keydown', userMoved)
       removeEventListener('mousedown', userMoved)
@@ -216,8 +190,8 @@ export default function FrontPage() {
                     preload="auto"
                     aria-label="Switch arabesques, pirouettes, a russian, second turns and a calypso, in quick cuts, with the pose tracked"
                   />
-                  <div ref={tagRef} className={s.tag} aria-hidden><b ref={tagScoreRef}>100</b><span ref={tagMoveRef}>switch arabesque</span></div>
-                  {/* On the dancing itself, not a third button beside the two (the user: "Dont overwhelm the user with button options"). */}
+                  {/* On the dancing itself, not a third button beside the two (the user: "Dont overwhelm the user with button options"),
+                      where each move's score used to be (the user took the scores off: the video was getting cluttered). */}
                   <button type="button" className={s.demo} onClick={() => setDemo(true)}>
                     <i aria-hidden><svg width="12" height="12" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></i>
                     See a live demo

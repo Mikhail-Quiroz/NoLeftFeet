@@ -504,12 +504,12 @@ palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matt
   Use tone-mapped files (`videos/blind/`, the reference clips), not the HDR originals.
 - **The live demo** (`components/front/LiveDemo.tsx`; "See a live demo": a pill on the front page's hero video,
   a button over the /auth video, a quiet button beside Live's Start; never a third button in a row of CTAs):
-  the user's `session.mp4` on a copy of Live's screen (skeleton, counts, the newest cue, the moves listed as they
+  the user's `session.mp4` on a copy of Live's screen (skeleton and counts on the video, no cue over it; the moves listed as they
   happen). Its coaching comes from the engine's measurements of those five moves on the original full-length
   videos, stored in the file and turned into cues by `feedbackFor`. If a detector or metric changes, measure them
   again (its header says how).
 - **Front page** (`/`, signed out; `components/front/FrontPage.tsx` + its CSS module): the user's sketch. The
-  hero (headline, their fast clip with the move and its app score), a blurred wide clip that grows to full
+  hero (headline, their fast clip with "See a live demo" in its corner; the scores were taken off it), a blurred wide clip that grows to full
   screen with "A tool dedicated to making you a better dancer" as you scroll, then their note ("From Mikhail,
   the dancer behind NoLeftFeet", their own words, verbatim) and "Ready to dance?". Scrolling is the browser's
   own; only after you stop near the full-screen slide does the page ease onto it. Signed in, / goes to
