@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase'
 import { enabledProviders } from '@/lib/authProviders'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
+import LiveDemo from '@/components/front/LiveDemo'
 
 type Mode = 'signin' | 'signup'
 
@@ -19,6 +20,7 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false)
   // Sign in with Apple shows once the Supabase project has Apple switched on (lib/authProviders.ts).
   const [apple, setApple] = useState(false)
+  const [demo, setDemo] = useState(false)
   const router = useRouter()
   // The sign-in callback sends failures back as ?error=, and deleting an account lands here with
   // ?deleted=1 (?under13=1 from /welcome). Read on arrival rather than with useSearchParams, which would keep the whole page
@@ -121,8 +123,19 @@ export default function AuthPage() {
             Ready to <span className="word text-ink">dance?</span>
           </h1>
           <p className="mt-3.5 hidden max-w-[26em] text-[1.08rem] text-white/90 min-[881px]:block">
-            Technique-based coaching for your leaps, turns, and balances. Upload videos or analyze live.
+            Coaching for your leaps, turns, and balances, from a video or live.
           </p>
+          {/* The user, 2026-11-27: a button to see a live demo, on the video we've been using. */}
+          <button
+            type="button"
+            onClick={() => setDemo(true)}
+            className="frost mt-3 inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[0.92rem] font-semibold transition-transform duration-300 hover:-translate-y-px active:scale-[0.97] min-[881px]:mt-5"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[#F8E6D6]" aria-hidden>
+              <Icon name="play" size={14} />
+            </span>
+            See a live demo
+          </button>
         </div>
       </div>
 
@@ -217,6 +230,8 @@ export default function AuthPage() {
           </div>
         </div>
       </main>
+
+      {demo && <LiveDemo onClose={() => setDemo(false)} onSignUp={() => { setDemo(false); switchTo('signup') }} />}
     </div>
   )
 }
