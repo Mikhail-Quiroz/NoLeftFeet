@@ -231,7 +231,7 @@ export default function AuthPage() {
         </div>
       </main>
 
-      {demo && <LiveDemo onClose={() => setDemo(false)} onSignUp={() => { setDemo(false); switchTo('signup') }} />}
+      {demo && <LiveDemo onClose={() => setDemo(false)} cta={{ label: 'Create an account to try it', onClick: () => { setDemo(false); switchTo('signup') } }} />}
     </div>
   )
 }

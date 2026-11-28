@@ -4,8 +4,9 @@
 // and media/me/wide.mp4 (slower, shown blurred), both cut by new-ui/tools/make_reel.py.
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Mascot from '@/components/ui/Mascot'
+import LiveDemo from './LiveDemo'
 import s from './FrontPage.module.css'
 
 type Box = { x: number; y: number; w: number; h: number; r: number }
@@ -16,6 +17,7 @@ const mix = (r: Box, q: Box, t: number): Box => ({ x: r.x + (q.x - r.x) * t, y: 
 
 export default function FrontPage() {
   const router = useRouter()
+  const [demo, setDemo] = useState(false)
   const pageRef = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLElement>(null)
   const sceneRef = useRef<HTMLDivElement>(null)
@@ -215,6 +217,11 @@ export default function FrontPage() {
                     aria-label="Switch arabesques, pirouettes, a russian, second turns and a calypso, in quick cuts, with the pose tracked"
                   />
                   <div ref={tagRef} className={s.tag} aria-hidden><b ref={tagScoreRef}>100</b><span ref={tagMoveRef}>switch arabesque</span></div>
+                  {/* On the dancing itself, not a third button beside the two (the user: "Dont overwhelm the user with button options"). */}
+                  <button type="button" className={s.demo} onClick={() => setDemo(true)}>
+                    <i aria-hidden><svg width="12" height="12" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg></i>
+                    See a live demo
+                  </button>
                 </div>
               </div>
             </section>
@@ -253,6 +260,7 @@ export default function FrontPage() {
           </div>
         </section>
       </main>
+      {demo && <LiveDemo onClose={() => setDemo(false)} cta={{ label: 'Create an account to try it', onClick: () => router.push('/auth?mode=signup') }} />}
     </div>
   )
 }
