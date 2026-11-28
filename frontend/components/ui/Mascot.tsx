@@ -1,5 +1,5 @@
-// "Pip", the app's mascot: a little dome with a ballet bun, a smile and eyes that blink now and
-// then. Placements tint it from the palette so it does not repeat itself, and give it a mood that
+// "Pip", the app's mascot: a little dome with a ballet bun, a smile and still eyes (the user, 2026-11-28:
+// "No more pip blink"; no bobbing either). Placements tint it from the palette so it does not repeat itself, and give it a mood that
 // fits the moment (a wink when there is nothing to correct, oops on errors, sleepy on empty states).
 // Purely decorative.
 export type MascotMood = 'happy' | 'wink' | 'oops' | 'sleepy'
@@ -56,7 +56,7 @@ export default function Mascot({
           <path d="M69 51 Q77 57 85 51" {...line} />
         </>
       ) : (
-        <g className={mood === 'happy' ? 'animate-blink' : ''} style={{ transformOrigin: '60px 50px', transformBox: 'view-box' }}>
+        <g>
           {mood === 'wink' ? (
             <path d="M35 53 Q43 45 51 53" {...line} />
           ) : (
