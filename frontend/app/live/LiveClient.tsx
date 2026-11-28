@@ -769,11 +769,13 @@ export default function LiveClient() {
             </div>
           </div>
 
-          {/* One panel: the moves as I find them, newest first. A sheet over the camera on a phone. */}
+          {/* One panel: the moves as I find them, newest first. A sheet over the camera on a phone. Beside the camera
+              it never sets the row's height (contain: size): it takes the camera's height and its list scrolls, so
+              many moves don't stretch the camera's box into a big gap (the user, 2026-11-28). */}
           <aside
             id="live-feed"
             aria-label="This session"
-            className={`band fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-[35] flex max-h-[64vh] flex-col overflow-hidden rounded-[2.25rem] shadow-[var(--shadow-lift)] transition-transform duration-500 ease-[var(--ease)] sm:static sm:max-h-none sm:translate-y-0 sm:shadow-[var(--shadow)] min-[901px]:max-h-[calc(70svh+24px)] ${
+            className={`band fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-[35] flex max-h-[64vh] flex-col overflow-hidden rounded-[2.25rem] shadow-[var(--shadow-lift)] transition-transform duration-500 ease-[var(--ease)] sm:static sm:max-h-none sm:translate-y-0 sm:shadow-[var(--shadow)] min-[901px]:max-h-[calc(70svh+24px)] min-[901px]:[contain:size] ${
               sheetOpen ? 'translate-y-0' : 'translate-y-[calc(100%+60px)]'
             }`}
           >
