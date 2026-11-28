@@ -1,7 +1,8 @@
 'use client'
-// The live demo on the sign-in page (the user, 2026-11-27: "click button to see live demo ... the video
-// we've been using"): /media/me/session.mp4, the user's own moves, on a copy of Live's screen, with the
-// moves listed as they happen.
+// The live demo (the user, 2026-11-27: "click button to see live demo ... the video we've been using"):
+// /media/me/session.mp4, the user's own moves, on a copy of Live's screen, with the moves listed as they
+// happen. Opened from the front page's video, the sign-in page's video and Live's start card; each passes
+// its own way in (`cta`).
 //
 // Every word of coaching is what Live's engine says about that move. The measurements below are the
 // engine's, read off the original full-length videos (lib/live/fixtures/real: High Quality - Switch
@@ -9,6 +10,7 @@
 // SESSION). Not off session.mp4 itself: its jump cuts made the engine read the calypso as a tilt jump.
 // feedbackFor turns them into the cue and the score, so the demo follows cues.json and thresholds.json.
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { MoveKind } from '@/lib/live/moveEngine'
 import { feedbackFor } from '@/lib/upload/report'
 import { MOVE_FAMILY, MOVE_LABEL, MOVE_TALLY, MOVE_VERB } from '@/lib/moves'
@@ -29,7 +31,7 @@ const MOVES: Array<{ at: number; move: MoveKind; metrics: Record<string, number>
 ]
 const FEEDBACK = MOVES.map((m) => feedbackFor(m))
 
-export default function LiveDemo({ onClose, onSignUp }: { onClose: () => void; onSignUp: () => void }) {
+export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: { label: string; onClick: () => void } }) {
   const dialog = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -79,7 +81,9 @@ export default function LiveDemo({ onClose, onSignUp }: { onClose: () => void; o
   for (const m of MOVES.slice(0, shown)) tallies.set(m.move, (tallies.get(m.move) ?? 0) + 1)
   const latest = cues[0]
 
-  return (
+  // On <body>: a transformed ancestor (the front page's hero, a page's entry animation) would otherwise be
+  // what `fixed` is relative to.
+  return createPortal(
     <div
       ref={dialog}
       role="dialog"
@@ -174,11 +178,12 @@ export default function LiveDemo({ onClose, onSignUp }: { onClose: () => void; o
             </ol>
             <div className="space-y-3 border-t border-line pt-3.5">
               <p className="text-[0.84rem] text-muted">A recorded session. The coaching is what Live says about each of these moves.</p>
-              <button onClick={onSignUp} className="btn btn-dark w-full">Create an account to try it</button>
+              <button onClick={cta.onClick} className="btn btn-dark w-full">{cta.label}</button>
             </div>
           </div>
         </aside>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

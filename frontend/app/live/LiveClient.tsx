@@ -17,6 +17,7 @@ import { Feedback } from '@/components/results/Results'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
 import MoveIcon from '@/components/ui/MoveIcon'
+import LiveDemo from '@/components/front/LiveDemo'
 import LiveSummary, { type LiveSessionData } from './LiveSummary'
 
 const NO_TALLIES = Object.fromEntries(ALL_MOVES.map((k) => [k, 0])) as Record<MoveKind, number>
@@ -141,6 +142,7 @@ export default function LiveClient() {
   const [summary, setSummary] = useState<LiveSessionData | null>(null)
   const [showDebug, setShowDebug] = useState(false)
   const [demo, setDemo] = useState(false)
+  const [showDemo, setShowDemo] = useState(false)   // the recorded live demo (components/front/LiveDemo.tsx), not ?demo
 
   useEffect(() => () => {
     void recorderRef.current?.finish()
@@ -621,9 +623,15 @@ export default function LiveClient() {
             )}
           </div>
           <div className="mt-6 flex items-end justify-between gap-4">
-            <button onClick={startSession} className="btn btn-sun px-8 py-4 text-base">
-              <Icon name="camera" size={20} /> Start
-            </button>
+            {/* Start, and quietly beside it the recorded demo (the user: "dont overwhelm"). */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <button onClick={startSession} className="btn btn-sun px-8 py-4 text-base">
+                <Icon name="camera" size={20} /> Start
+              </button>
+              <button type="button" onClick={() => setShowDemo(true)} className="btn btn-quiet">
+                <Icon name="play" size={14} /> See a live demo
+              </button>
+            </div>
             {demo && (
               <input
                 ref={demoInputRef}
@@ -641,6 +649,7 @@ export default function LiveClient() {
             )}
             <Mascot color="sun" width={150} look={-1} className="-mb-8 animate-bob" />
           </div>
+          {showDemo && <LiveDemo onClose={() => setShowDemo(false)} cta={{ label: 'Try it yourself', onClick: () => { setShowDemo(false); void startSession() } }} />}
         </div>
       )}
 
