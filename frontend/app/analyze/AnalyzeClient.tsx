@@ -327,7 +327,7 @@ export default function AnalyzeClient() {
           <div className="flex items-end justify-between gap-3 px-[22px] pt-[22px] sm:px-[26px]">
             <div>
               <h2 className="font-display text-[1.3rem] font-medium leading-tight">Analyze a clip</h2>
-              <p className="text-[0.95rem]">Upload a clip for me to analyze! I&rsquo;ll provide technique-backed critiques and scoring.</p>
+              <p className="text-[0.95rem]">Upload a clip and I&rsquo;ll give you corrections.</p>
             </div>
             <Mascot width={86} className="mb-[-6px] h-auto w-[70px] shrink-0 animate-bob sm:w-[86px]" />
           </div>

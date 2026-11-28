@@ -150,9 +150,9 @@ function ScoreOverTime({ sessions }: { sessions: SessionSummary[] }) {
   if (scored.length > 1 && change > 0) kpis.push([`+${change}`, 'since your first'])
 
   return (
-    <section className="card overflow-hidden rounded-[2.25rem] p-0" aria-label="Score over time">
+    <section className="card overflow-hidden rounded-[2.25rem] p-0" aria-label="Your scores over time">
       <div className="band flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5 px-6 pb-[18px] pt-5">
-        <h2 className="font-display text-[1.3rem] font-medium">Score over time</h2>
+        <h2 className="font-display text-[1.3rem] font-medium">Your scores over time</h2>
         <dl className="flex flex-wrap gap-x-6 gap-y-1.5">
           {kpis.map(([v, label]) => (
             <div key={label} className="flex items-baseline gap-[7px]">
