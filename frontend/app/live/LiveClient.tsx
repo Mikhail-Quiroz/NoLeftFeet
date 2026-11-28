@@ -647,7 +647,7 @@ export default function LiveClient() {
                 }}
               />
             )}
-            <Mascot color="sun" width={150} look={-1} className="-mb-8 animate-bob" />
+            <Mascot color="sun" width={150} look={-1} className="-mb-8" />
           </div>
           {showDemo && <LiveDemo onClose={() => setShowDemo(false)} cta={{ label: 'Try it yourself', onClick: () => { setShowDemo(false); void startSession() } }} />}
         </div>
