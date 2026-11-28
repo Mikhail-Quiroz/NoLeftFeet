@@ -60,7 +60,7 @@ export default function WelcomePage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-80px)] w-full max-w-md flex-col justify-center px-4 py-10">
-      <Mascot color="sun" width={120} look={1} className="relative z-0 mx-auto -mb-5 animate-bob" />
+      <Mascot color="sun" width={120} look={1} className="relative z-0 mx-auto -mb-5" />
       <form onSubmit={submit} className="card relative z-10 w-full space-y-5 p-6 sm:p-8">
         <div>
           <h1 className="font-display text-3xl font-extrabold">One quick thing</h1>

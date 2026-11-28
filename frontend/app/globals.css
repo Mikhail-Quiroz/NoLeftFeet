@@ -65,7 +65,7 @@
   --radius-card: 1.75rem;
 
   --animate-blink: blink 5s infinite;
-  --animate-bob: bob 3s ease-in-out infinite;
+  /* No bob: Pip stays still everywhere (the user, 2026-11-28: "No more bobbing"). */
   /* Shown, then gone: the phone's cue on the Live video. */
   --animate-flash: flash 6s ease-in forwards;
   --animate-wave: wave 1.6s ease-in-out 0.4s 1;
@@ -74,10 +74,6 @@
   @keyframes blink {
     0%, 92%, 100% { transform: scaleY(1); }
     95% { transform: scaleY(0.1); }
-  }
-  @keyframes bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
   }
   @keyframes wave {
     0%, 60%, 100% { transform: rotate(0deg); }

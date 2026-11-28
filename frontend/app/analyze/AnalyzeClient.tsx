@@ -329,7 +329,7 @@ export default function AnalyzeClient() {
               <h2 className="font-display text-[1.3rem] font-medium leading-tight">Analyze a clip</h2>
               <p className="text-[0.95rem]">Upload a clip and I&rsquo;ll give you corrections.</p>
             </div>
-            <Mascot width={86} className="mb-[-6px] h-auto w-[70px] shrink-0 animate-bob sm:w-[86px]" />
+            <Mascot width={86} className="mb-[-6px] h-auto w-[70px] shrink-0 sm:w-[86px]" />
           </div>
 
           <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-2.5 rounded-t-[26px] bg-surface p-4">
