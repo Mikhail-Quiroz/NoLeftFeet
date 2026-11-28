@@ -102,7 +102,7 @@ export function LiveTile() {
       <div className="frost absolute inset-x-2.5 bottom-2.5 z-[2] flex items-center gap-3 rounded-[22px] py-3 pl-[18px] pr-3">
         <div>
           <h3 className="font-display text-[1.3rem] font-medium leading-[1.15]">Dance live</h3>
-          <p className="text-[0.88rem] text-muted">I call out corrections as you go.</p>
+          <p className="text-[0.88rem] text-muted">I&rsquo;ll give you corrections as you go.</p>
         </div>
         <span className="ml-auto flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-ink text-[#F8E6D6] transition-transform duration-300 group-hover:translate-x-[3px]">
           <Icon name="arrowRight" size={20} />

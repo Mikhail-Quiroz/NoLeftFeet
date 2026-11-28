@@ -199,7 +199,7 @@ export default function FrontPage() {
                 <p className={s.lede}>Coaching for your leaps, turns, and balances, from a video or live.</p>
                 <div className={s.actions}>
                   <Link className={`${s.btn} ${s.btnInk} ${s.btnLg}`} href="/auth?mode=signup">Get started</Link>
-                  <a className={`${s.btn} ${s.btnLine} ${s.btnLg}`} href="#get" onClick={toNote}>What you get</a>
+                  <a className={`${s.btn} ${s.btnLine} ${s.btnLg}`} href="#get" onClick={toNote}>What is NoLeftFeet?</a>
                 </div>
               </div>
               <div className={s.card}>
