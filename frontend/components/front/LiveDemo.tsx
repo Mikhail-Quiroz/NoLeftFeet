@@ -79,7 +79,6 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
   const cues = MOVES.slice(0, shown).map((m, i) => ({ ...m, index: i + 1, fb: FEEDBACK[i] })).reverse()
   const tallies = new Map<MoveKind, number>()
   for (const m of MOVES.slice(0, shown)) tallies.set(m.move, (tallies.get(m.move) ?? 0) + 1)
-  const latest = cues[0]
 
   // On <body>: a transformed ancestor (the front page's hero, a page's entry animation) would otherwise be
   // what `fixed` is relative to.
@@ -93,7 +92,8 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
       onClick={(e) => { if (e.target === e.currentTarget || e.target === e.currentTarget.firstElementChild) onClose() }}
     >
       <div className="mx-auto grid min-h-full w-full max-w-6xl grid-cols-1 content-start gap-3 px-2.5 pb-[calc(var(--safe-bottom)+12px)] pt-[max(10px,var(--safe-top))] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,360px)] min-[901px]:content-center min-[901px]:items-stretch min-[901px]:gap-3.5 min-[901px]:px-6 min-[901px]:py-6">
-        {/* The "camera": the user dancing, with the skeleton, the counts and the newest cue on it, as on Live. */}
+        {/* The "camera": the user dancing, with the skeleton and the counts on it. No cue over the video (the user,
+            2026-11-27: it covered the screen); the list beside it has each one. */}
         <div className="self-start rounded-[2.25rem] bg-[#6C7F8E] p-2 shadow-[var(--shadow-lift)] sm:p-3 min-[901px]:self-center">
           <div className="stage aspect-video rounded-[1.75rem] bg-ink sm:rounded-[1.6rem]">
             <video
@@ -128,15 +128,6 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
                 <Icon name="x" size={18} strokeWidth={2.4} />
               </button>
             </div>
-            {/* The newest cue over the video for a few seconds (not on a phone, where it would hide the dancer: the list is right below). */}
-            {latest && (
-              <div key={latest.index} className="animate-flash absolute inset-x-4 top-[66px] z-[2] hidden justify-center sm:flex" aria-hidden>
-                <div className="frost max-w-[34rem] rounded-[22px] px-5 py-3 text-center">
-                  <p className="text-xs font-medium text-muted">#{latest.index} · {MOVE_LABEL[latest.move]}{MOVE_VERB[latest.move]}</p>
-                  <p className="font-semibold leading-snug">{latest.fb.kind === 'unassessable' ? 'Counted, but too quick to judge' : latest.fb.cue}</p>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

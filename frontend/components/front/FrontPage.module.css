@@ -69,12 +69,8 @@
 }
 .frame { position: relative; width: 100%; height: 100%; border-radius: 21px; overflow: hidden; background: #6C7F8E; }
 .frame video { width: 100%; height: 100%; object-fit: cover; }
-.tag { position: absolute; left: 10px; bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; border-radius: 999px; background: rgba(28, 47, 77, 0.82); color: var(--cream-light); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 15px; font-weight: 500; transition: opacity 0.16s; }
-.tagOut { opacity: 0; }
-.tag b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--cream-light); color: var(--prussian); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tag span { text-transform: capitalize; }
-/* "See a live demo", on the video's top corner: frosted cream like the app's chips over video */
-.demo { position: absolute; left: 10px; top: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 9px; padding: 5px 15px 5px 5px; border-radius: 999px; background: rgba(248, 230, 214, 0.88); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 24px -14px rgba(28, 47, 77, 0.6); color: var(--prussian); font: 600 14px/1 var(--sans); white-space: nowrap; transition: transform 0.25s var(--ease), background-color 0.2s; }
+/* "See a live demo", in the video's bottom corner: frosted cream like the app's chips over video */
+.demo { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 9px; padding: 5px 15px 5px 5px; border-radius: 999px; background: rgba(248, 230, 214, 0.88); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 24px -14px rgba(28, 47, 77, 0.6); color: var(--prussian); font: 600 14px/1 var(--sans); white-space: nowrap; transition: transform 0.25s var(--ease), background-color 0.2s; }
 .demo:hover { background: rgba(251, 243, 234, 0.95); transform: translateY(-1px); }
 .demo:active { transform: scale(0.97); }
 .demo i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--prussian); color: var(--cream-light); }
