@@ -148,7 +148,7 @@ export default function AuthPage() {
               {tab('signin', 'Log in')}
               {tab('signup', 'Create account')}
             </div>
-            <Mascot width={92} className="mb-[-2px] h-auto w-16 shrink-0 animate-bob min-[881px]:w-[92px]" />
+            <Mascot width={92} className="mb-[-2px] h-auto w-16 shrink-0 min-[881px]:w-[92px]" />
           </div>
 
           <div className="relative rounded-[34px_34px_40px_40px] bg-surface p-[clamp(22px,4vw,32px)]">
