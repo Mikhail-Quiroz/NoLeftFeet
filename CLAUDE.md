@@ -502,6 +502,11 @@ palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matt
   dropped on the page first) and coaches it in place of the camera: the same engine and GPU delegate in real
   time, the reel recorded from the video, the summary when it ends. For the user's CAC video (2026-10-26).
   Use tone-mapped files (`videos/blind/`, the reference clips), not the HDR originals.
+- **The sign-in page's live demo** ("See a live demo" over the /auth video, `components/front/LiveDemo.tsx`):
+  the user's `session.mp4` on a copy of Live's screen (skeleton, counts, the newest cue, the moves listed as they
+  happen). Its coaching comes from the engine's measurements of those five moves on the original full-length
+  videos, stored in the file and turned into cues by `feedbackFor`. If a detector or metric changes, measure them
+  again (its header says how).
 - **Front page** (`/`, signed out; `components/front/FrontPage.tsx` + its CSS module): the user's sketch. The
   hero (headline, their fast clip with the move and its app score), a blurred wide clip that grows to full
   screen with "A tool dedicated to making you a better dancer" as you scroll, then their note ("From Mikhail,
@@ -527,7 +532,7 @@ palette: Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matt
   its dark control shade stayed up. Full screen takes the whole player (video, skeleton, "Hide skeleton"),
   and the controls fade after 2.2 s without the pointer moving - in full screen even while paused. An
   iPhone has no full screen for page elements, so there the player fills the window (`fixed inset-0`).
-- **Sessions** (`app/diary/SessionsClient.tsx`): "Score over time" (band header with best, average and change
+- **Sessions** (`app/diary/SessionsClient.tsx`): "Your scores over time" (band header with best, average and change
   since the first; a line of every session's score, each dot opens it), then rows (`SessionRow`: thumbnail,
   name with a Live tag, date and moves, score, rename/delete menu) grouped by month, or ranked for Top scores.
 - Component classes: `btn btn-dark|btn-outline|btn-quiet`, `card`, `band`, `frost`, `word`, `chip`, `field`,
