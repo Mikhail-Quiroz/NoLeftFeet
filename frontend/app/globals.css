@@ -137,6 +137,18 @@ body {
     box-shadow: 0 10px 30px -16px rgb(28 47 77 / 0.35);
     color: var(--color-ink);
   }
+  /* Clear glass, like the front page's note: the video shows through, softly blurred, with a thin light edge.
+     For the move counts on Live's camera (the user, 2026-11-29: "translucent ... but ofc u can still see").
+     Whiter than the note's 16%, and it lifts the room behind a little, so the ink stays readable over a dark
+     room as well as a light wall. */
+  .glass {
+    background: rgb(255 255 255 / 0.42);
+    -webkit-backdrop-filter: blur(14px) saturate(140%) brightness(1.15);
+    backdrop-filter: blur(14px) saturate(140%) brightness(1.15);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 30px -16px rgb(28 47 77 / 0.35);
+    color: var(--color-ink);
+  }
   /* A word in a cream pill, in italic: "No Left Feet", "dance?". */
   .word {
     display: inline-block; font-style: italic; white-space: nowrap;
