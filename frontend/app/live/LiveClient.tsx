@@ -717,12 +717,12 @@ export default function LiveClient() {
               <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:flex">
                 {tallied.length > 0 ? (
                   tallied.map((k) => (
-                    <span key={k} className="frost chip">
+                    <span key={k} className="glass chip">
                       {MOVE_TALLY[k]} <span className="font-semibold">{tallies[k]}</span>
                     </span>
                   ))
                 ) : (
-                  <span className="frost chip text-muted">Ready when you are. Dance!</span>
+                  <span className="glass chip">Ready when you are. Dance!</span>
                 )}
               </div>
               {showDebug && <span className="frost chip ml-auto shrink-0 text-muted">{fps} fps</span>}

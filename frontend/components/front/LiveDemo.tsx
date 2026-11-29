@@ -114,7 +114,7 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
               </span>
               <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:flex">
                 {[...tallies].map(([k, n]) => (
-                  <span key={k} className="frost chip">
+                  <span key={k} className="glass chip">
                     {MOVE_TALLY[k]} <span className="font-semibold">{n}</span>
                   </span>
                 ))}
