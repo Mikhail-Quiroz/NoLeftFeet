@@ -138,15 +138,16 @@ body {
     color: var(--color-ink);
   }
   /* Clear glass, like the front page's note: the video shows through, softly blurred, with a thin light edge.
-     For the move counts on Live's camera (the user, 2026-11-29: "translucent ... but ofc u can still see").
-     Whiter than the note's 16%, and it lifts the room behind a little, so the ink stays readable over a dark
-     room as well as a light wall. */
+     For the chips along the top of Live's camera (the user, 2026-11-29: "even more translucent ... so the
+     screen doesn't feel so full when the dancer is dancing", "but ofc u can still see"). The fill is only 12%
+     white; the filter is what keeps the ink readable: it pulls the room behind toward a light mid-tone, so a
+     dark room turns grey under the chip and a light wall stays light. */
   .glass {
-    background: rgb(255 255 255 / 0.42);
-    -webkit-backdrop-filter: blur(14px) saturate(140%) brightness(1.15);
-    backdrop-filter: blur(14px) saturate(140%) brightness(1.15);
-    border: 1px solid rgb(255 255 255 / 0.5);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 10px 30px -16px rgb(28 47 77 / 0.35);
+    background: rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(16px) contrast(0.55) brightness(1.35) saturate(1.2);
+    backdrop-filter: blur(16px) contrast(0.55) brightness(1.35) saturate(1.2);
+    border: 1px solid rgb(255 255 255 / 0.4);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
     color: var(--color-ink);
   }
   /* A word in a cream pill, in italic: "No Left Feet", "dance?". */
