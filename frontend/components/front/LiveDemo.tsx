@@ -109,7 +109,7 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
             />
             <canvas ref={canvas} />
             <div className="absolute inset-x-3 top-3 z-[2] flex items-start gap-2 sm:inset-x-4 sm:top-4">
-              <span className="frost chip shrink-0 font-semibold">
+              <span className="glass chip shrink-0 font-semibold">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-[#D9485E]" aria-hidden /> Live demo
               </span>
               <div className="hidden min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:flex">
@@ -122,7 +122,7 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
               <button
                 ref={closeBtn}
                 onClick={onClose}
-                className="frost ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                className="glass ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
                 aria-label="Close the demo"
               >
                 <Icon name="x" size={18} strokeWidth={2.4} />

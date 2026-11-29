@@ -710,7 +710,7 @@ export default function LiveClient() {
             {/* Along the top: recording, the count of each move, and (phone) the count that opens the list. */}
             <div className="absolute inset-x-3.5 top-[calc(var(--safe-top)+10px)] z-[2] flex items-center gap-2 sm:inset-x-5 sm:top-5">
               {recording && (
-                <span className="frost chip shrink-0 font-semibold" title="Recording for your highlight video">
+                <span className="glass chip shrink-0 font-semibold" title="Recording for your highlight video">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[#D9485E]" aria-hidden /> Rec
                 </span>
               )}
@@ -730,7 +730,7 @@ export default function LiveClient() {
                 onClick={(e) => { e.stopPropagation(); setSheetOpen((o) => !o) }}
                 aria-expanded={sheetOpen}
                 aria-controls="live-feed"
-                className="frost chip ml-auto shrink-0 px-3.5 py-[7px] text-[0.86rem] sm:hidden"
+                className="glass chip ml-auto shrink-0 px-3.5 py-[7px] text-[0.86rem] sm:hidden"
               >
                 <b className="font-semibold tabular-nums">{totalMoves}</b> {totalMoves === 1 ? 'move' : 'moves'}
               </button>
