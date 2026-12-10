@@ -12,7 +12,7 @@ These moves have a "right and wrong" way of completing them, which the app check
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots.png" width="90%" alt="Screenshots of NoLeftFeet: the home page, where you upload a video or dance live, and a past session with its score and corrections" />
+  <img src="docs/screenshots-home-and-session.png" width="90%" alt="Screenshots of NoLeftFeet: the home page, where you upload a video or dance live, and a past session with its score and corrections" />
 </p>
 
 ## Tech stack
