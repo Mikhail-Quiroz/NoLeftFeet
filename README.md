@@ -7,10 +7,8 @@ This project analyzes dance videos and provides targeted feedback to dancers on 
 The app uses MediaPipe to track the dancer's body, letting the computer measure the angles their joints form throughout the video. It detects technique moves (jumps, leaps, turns, kicks, and balances), scores each one against technique-based thresholds, and returns matching coaching corrections including what to fix, why it matters, and a drill to practice it. These critiques, alongside a compliment highlighting the dancer's strongest area, are shown around the MediaPipe-annotated video.
 
 ## What it does and does not critique
-The app critiques **technique-based movements** — turns, leaps, jumps, flips, arabesques, battements.
-These have a correct answer: a pirouette has a defined retiré, a vertical axis and a spot; a jeté has
-a defined split, leg extension and landing. The geometry *is* the technique, so measuring it is real
-coaching that a dancer can act on.
+The app critiques technique-based movements including turns, leaps, jumps, flips, arabesques, battements.
+These moves have a "right and wrong" way of completing them, which the app checks.
 
 ## Screenshots
 <p align="center">
