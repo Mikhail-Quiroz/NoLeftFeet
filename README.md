@@ -13,7 +13,7 @@ The app uses MediaPipe to track the dancer's body, letting the computer measure 
 The app critiques technique-based movements including turns, leaps, jumps, flips, arabesques, battements.
 These moves have a "right and wrong" way of completing them, which the app checks.
 
-## Screenshots
+## App Screenshots
 <p align="center">
   <img src="docs/screenshots-home-and-session.png" width="90%" alt="Screenshots of NoLeftFeet: the home page, where you upload a video or dance live, and a past session with its score and corrections" />
 </p>
