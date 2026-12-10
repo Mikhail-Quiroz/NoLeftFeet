@@ -30,7 +30,7 @@ correct form is worse for a dancer than no score at all. So the app stays where 
 - **Video encoding:** ffmpeg
 
 ## Status
-I have big goals for this project! I've built real-time live webcam coaching — pose tracking, rep detection, and corrections while you dance in front of your camera. Next, I'll wrap it as a mobile app for the App Store and get it hosted online.
+Just published it at noleftfeet.com!! I'm working to get more users :) Check it out!!
 
 ## Setup
 The app currently runs locally (a hosted version is coming by mid-October). It uses a Next.js frontend, a FastAPI backend, and Supabase for auth and storage — running it yourself requires your own free Supabase project.
