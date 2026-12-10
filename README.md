@@ -14,7 +14,7 @@ coaching that a dancer can act on.
 
 ## Screenshots
 <p align="center">
-  <img src="docs/screenshots.png" width="90%" alt="App screenshots" />
+  <img src="docs/screenshots.png" width="90%" alt="Screenshots of NoLeftFeet: the home page, where you upload a video or dance live, and a past session with its score and corrections" />
 </p>
 
 ## Tech stack
