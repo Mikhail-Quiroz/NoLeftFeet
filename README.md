@@ -1,5 +1,8 @@
 # Dance Technique Analysis Platform
 
+## Status
+Just published it at noleftfeet.com!! I'm working to get more users :) Check it out!!
+
 ## About this project
 This project analyzes dance videos and provides targeted feedback to dancers on how to improve their technique. As a dancer and teacher, I love to share my passion for dance. But at my local dance studio, only certain kids can take private classes because they're so expensive. I wanted to create a tool that allowed any kid to receive the same one-on-one feedback that private classes provide, inspiring me to build it. This project was built using the help of Claude.
 
@@ -21,6 +24,3 @@ These moves have a "right and wrong" way of completing them, which the app check
 - **Pose estimation & analysis:** MediaPipe, OpenCV, NumPy
 - **Database, auth & storage:** Supabase (Postgres)
 - **Video encoding:** ffmpeg
-
-## Status
-Just published it at noleftfeet.com!! I'm working to get more users :) Check it out!!
