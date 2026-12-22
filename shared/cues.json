@@ -1,10 +1,12 @@
 {
   "straighten_front_leg": {
+    "mark": "Straight knee",
     "cue": "Fully extend your front leg at the top of the jump to form a fully straight line.",
     "why": "A fully extended knee makes the leap much prettier while giving more upward momentum.",
     "drill": "With a bar or wall, extend the leg through passé, fully extending with an engaged knee. Repeat 5 times on both sides for 3 seconds."
   },
   "straighten_back_leg": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your back leg.",
     "why": "A bent back leg breaks the line of the leap.",
     "drill": "Facing a bar or wall, kick the back leg up ensuring it is fully straightened. (Knee should be locked). Repeat 10 times on both sides."
@@ -31,6 +33,7 @@
     }
   },
   "land_through_plie": {
+    "mark": "Land softer",
     "cue": "Land softer. Use toe-ball-heel and a deeper plié.",
     "why": "Plié helps keep your body safe from rough landings while giving you momentum for your next move.",
     "drill": "Do small relaxed leaps and really focus on a soft landing. Repeat 5 times on both sides. From there, build up to larger, full-effort leaps."
@@ -51,21 +54,25 @@
     "drill": "Quarter- and half-turn pirouettes focusing only on finishing in perfect balance, before attempting full rotations."
   },
   "maintain_seconde_height": {
+    "mark": "Hip height",
     "cue": "Keep your working leg at hip height, don't let it drop as you turn.",
     "why": "A dropping leg pulls you off balance and breaks the line of the turn.",
     "drill": "Holding a bar or wall, lift your leg to second at hip height. Repeat 10 times on both sides for 5 seconds."
   },
   "extend_seconde_leg": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your working leg in second.",
     "why": "A bent knee shortens the line and makes the leg in second look unfinished.",
     "drill": "Holding a bar or wall, slowly unfold your leg to second until the knee is fully locked and the foot is pointed. Repeat 10 times on both sides."
   },
   "lift_arabesque_leg": {
+    "mark": "Lift higher",
     "cue": "Lift your arabesque leg higher, as if your heel is being pulled toward the ceiling.",
     "why": "A higher back leg gives the arabesque a longer, prettier line.",
     "drill": "Holding a bar or wall, slowly lift your leg to arabesque as high as it goes. Repeat 10 times on both sides for 5 seconds."
   },
   "straighten_standing_leg": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your standing leg so the knee is locked.",
     "why": "A bent standing leg makes the move look unstable. A straight leg gives you a clean vertical line.",
     "drill": "Holding a bar or wall, stand on one leg with your knee fully locked, then rise to relevé. Repeat 10 times on both sides for 3 seconds."
@@ -76,6 +83,7 @@
     "drill": "Slow développé to full height at the barre, hold 5 s, lower with control. 10 reps each side. Add a 2-s relevé hold mid-extension as a progression."
   },
   "kick_higher": {
+    "mark": "Kick higher",
     "cue": "Kick your leg higher. Brush it fast and reach for full height.",
     "why": "A fast brush is what makes a battement high. A slow brush makes it look low.",
     "drill": "Holding a bar or wall, do 16 slow tendus, 8 dégagés and 4 battements in each direction. Build up speed each time."
@@ -126,6 +134,7 @@
     "drill": "Barre tilts: hold the extreme angle for 3 s, focusing on pressing the hip forward and the leg back simultaneously."
   },
   "level_the_leap": {
+    "mark": "Level back leg",
     "cue": "Ensure your back leg is level with the ground. Push out of the plié immediately, driving the back leg to a level split.",
     "why": "This ensures the leap looks balanced.",
     "drill": "Facing a bar or wall, kick the back leg straight up, ensuring it is at least parallel with the floor. Don't lean your torso forward, keep your back up. Repeat 10 times on both sides.",
@@ -251,6 +260,7 @@
     "drill": "For pirouette feedback, bring your working toe up to your supporting knee as you turn."
   },
   "straighten_arabesque_leg": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your back knee, from your hip through your toes.",
     "why": "A bent knee shortens the arabesque and makes the leg look lower than it is.",
     "drill": "Holding a bar or wall, lift your leg into a low arabesque, only as high as you can keep the knee fully locked. Repeat 8 times on both sides for 3 seconds."
@@ -321,6 +331,7 @@
     "drill": "Facing a mirror, do slow chaînés. Open to second and check that your hands stay in front of your shoulders, then close."
   },
   "russian_lift_legs": {
+    "mark": "Hip height",
     "cue": "Kick both legs up to hip height, level with the floor.",
     "why": "Legs at hip height give the russian its proper shape. Low legs make it look like a jumping jack.",
     "drill": "Holding a bar or wall, kick your leg to the side up to hip height. Repeat 10 times on both sides. From there, do straddle jumps from a deep plié, kicking both legs up at once."
@@ -336,6 +347,7 @@
     "drill": "Facing a mirror, do russians and check that both feet reach the same height at the top. Repeat 5 times."
   },
   "tilt_kick_higher": {
+    "mark": "Kick higher",
     "cue": "Kick your tilt leg higher so your foot reaches past your head.",
     "why": "A tilt should form a nearly vertical line from foot to foot. A low leg makes it look like a side kick.",
     "drill": "Holding a bar or wall, kick your leg to the side as high as it goes and hold. Repeat 8 times on both sides for 2 seconds. From there, do tilt jumps focusing only on the top foot."
@@ -346,11 +358,13 @@
     "drill": "Keep it: try the same height out of a switch."
   },
   "arabesque_leap_higher": {
+    "mark": "Hip height",
     "cue": "Lift your back leg higher in the air, to at least hip height.",
     "why": "A low back leg makes the switch arabesque look like a run.",
     "drill": "Holding a bar or wall, lift your leg to arabesque and hold. Repeat 8 times on both sides for 2 seconds. From there, do small switch arabesques focusing only on the back leg."
   },
   "kick_straight_knee": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your kicking leg, with the knee locked from hip to toe.",
     "why": "A bent knee shortens the kick and makes it look lower than it is.",
     "drill": "Holding a bar or wall, slowly do grand battements with the knee locked the whole time. Repeat 8 times on both sides."
@@ -371,6 +385,7 @@
     "drill": "Keep it: hold the same arms through a series of kicks."
   },
   "illusion_leg_higher": {
+    "mark": "All the way up",
     "cue": "Kick your free leg all the way up so your legs form one straight vertical line.",
     "why": "An illusion is a standing split that turns. A low leg makes it look like a tilted kick.",
     "drill": "30 second standing split stretch against a wall on both sides. From there, do slow illusions focusing only on your top foot."
@@ -381,16 +396,19 @@
     "drill": "Keep it: try two in a row with the same height."
   },
   "tilt_straight_knee": {
+    "mark": "Straight knee",
     "cue": "Lock the knee of your tilt leg to form one straight line from hip to toe.",
     "why": "A bent knee breaks the line and makes the tilt look lower than it is.",
     "drill": "Holding a bar or wall, slowly kick your tilt leg up with the knee locked the whole time. Repeat 8 times on both sides."
   },
   "arabesque_leap_straight_back": {
+    "mark": "Straight knee",
     "cue": "Fully straighten your back leg in the air.",
     "why": "A bent back knee turns the arabesque into an attitude and shortens the line.",
     "drill": "Holding a bar or wall, hold an arabesque with your knee fully locked. Repeat 5 times on both sides for 3 seconds. From there, do small switch arabesques focusing only on the back knee."
   },
   "floater_straight_leg": {
+    "mark": "Straight knee",
     "cue": "Keep your standing leg fully straight through your floaters, no plié between turns.",
     "why": "A floater stays up the whole time. Bending the knee turns it back into a regular second turn.",
     "drill": "Do slow floaters with your arms up. Do 2 in a row and ensure your standing knee stays locked."

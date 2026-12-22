@@ -1,11 +1,13 @@
 'use client'
 // One analysed clip: what to work on, the video with its skeleton and a timeline of the moves,
-// every move's score, and what /live would have said about each.
-import { useEffect, useRef, useState } from 'react'
+// every move's score, and what /live would have said about each. A correction that can be drawn has a
+// "Show me" button: the video stops on the moment and the note is drawn on it (lib/upload/notes.ts).
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { MoveKind } from '@/lib/live/moveEngine'
 import type { RepFeedback } from '@/lib/live/scoring'
 import { FAMILY_LABEL, MOVE_TALLY, type MoveFamily } from '@/lib/moves'
 import { formatTime, metricLabel, type ReportMove, type SessionReport } from '@/lib/upload/report'
+import { notesFor, type VideoNote } from '@/lib/upload/notes'
 import type { PoseTrack } from '@/lib/upload/poseTrack'
 import Icon, { type IconName } from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
@@ -59,18 +61,41 @@ export default function Results({
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [now, setNow] = useState(0)
   const [open, setOpen] = useState<Set<number>>(new Set())
+  const [aspect, setAspect] = useState(16 / 9)
 
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
     const tick = () => setNow(v.currentTime)
+    const size = () => { if (v.videoWidth && v.videoHeight) setAspect(v.videoWidth / v.videoHeight) }
     v.addEventListener('timeupdate', tick)
     v.addEventListener('seeked', tick)
+    v.addEventListener('loadedmetadata', size)
+    size()
     return () => {
       v.removeEventListener('timeupdate', tick)
       v.removeEventListener('seeked', tick)
+      v.removeEventListener('loadedmetadata', size)
     }
   }, [videoSrc])
+
+  const notes = useMemo(() => (videoSrc ? notesFor(report, track, aspect) : []), [report, track, aspect, videoSrc])
+  const noteOf = (i: number) => notes.find((n) => n.move === i)
+  /** Stop the video on the note's frame, where it is drawn. */
+  const showNote = (n: VideoNote) => {
+    const v = videoRef.current
+    if (!v) return
+    v.pause()
+    v.currentTime = n.t + 0.01
+    v.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+  // The focus card's move: the first one given its correction.
+  const focusNote = report.focus
+    ? notes.find((n) => {
+        const m = report.moves[n.move]
+        return m.start_s === report.focus!.at_s && m.feedback.kind === 'correction' && m.feedback.cue === report.focus!.cue
+      })
+    : undefined
 
   const seekTo = (s: number) => {
     const v = videoRef.current
@@ -132,7 +157,7 @@ export default function Results({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <section className="card p-3 sm:p-4 space-y-3 lg:col-span-3" aria-label="Video">
           {videoSrc ? (
-            <SkeletonVideo src={videoSrc} track={track} videoRef={videoRef} />
+            <SkeletonVideo src={videoSrc} track={track} videoRef={videoRef} notes={notes} />
           ) : (
             <div className="flex aspect-video items-center justify-center rounded-[1.25rem] bg-sunken text-sm text-muted">
               Video not available
@@ -143,7 +168,7 @@ export default function Results({
         </section>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
-          <FocusCard report={report} onSeek={seekTo} />
+          <FocusCard report={report} onSeek={(s) => (focusNote ? showNote(focusNote) : seekTo(s))} />
           <StrongestCard report={report} />
         </div>
       </div>
@@ -158,7 +183,7 @@ export default function Results({
           <p className="text-sm text-muted">{report.moves.length} move{report.moves.length === 1 ? '' : 's'}</p>
         </div>
         {report.moves.map((m, i) => (
-          <MoveCard key={i} index={i} move={m} open={open.has(i)} onToggle={() => toggle(i)} onSeek={() => seekTo(m.start_s)} />
+          <MoveCard key={i} index={i} move={m} open={open.has(i)} onToggle={() => toggle(i)} onSeek={() => seekTo(m.start_s)} note={noteOf(i)} onNote={showNote} />
         ))}
       </section>
     </div>
@@ -471,12 +496,14 @@ function ScoreLine({ moves, families, onPick }: {
 
 // ── One move ─────────────────────────────────────────────────────────────────────────────
 
-function MoveCard({ index, move, open, onToggle, onSeek }: {
+function MoveCard({ index, move, open, onToggle, onSeek, note, onNote }: {
   index: number
   move: ReportMove
   open: boolean
   onToggle: () => void
   onSeek: () => void
+  note?: VideoNote
+  onNote: (n: VideoNote) => void
 }) {
   const metrics = Object.entries(move.metric_scores)
   return (
@@ -490,6 +517,12 @@ function MoveCard({ index, move, open, onToggle, onSeek }: {
               <Icon name="play" size={12} />
               <span className="tabular-nums">{formatTime(move.start_s)}</span>
             </button>
+            {note && (
+              <button onClick={() => onNote(note)} className="chip chip-btn bg-peach py-1 hover:brightness-95" aria-label={`Show me on the video: ${note.label}`}>
+                <Icon name="pencil" size={12} />
+                Show me
+              </button>
+            )}
             {move.detail && <span className="text-sm text-muted">{move.detail}</span>}
           </div>
         </div>

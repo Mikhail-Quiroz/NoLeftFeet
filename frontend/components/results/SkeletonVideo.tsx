@@ -6,11 +6,14 @@
 // in full screen. Here full screen takes the whole player - video, skeleton and the skeleton
 // switch - and the controls fade out after a moment without the pointer moving, in full screen
 // even while paused. A phone without full screen for page elements (iPhone) fills the window instead.
+// Stopped on a note's frame (`notes`, lib/upload/notes.ts), the note is drawn over the picture.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react'
 import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { drawSkeleton } from '@/lib/live/pose'
+import { noteAt, type VideoNote } from '@/lib/upload/notes'
 import { poseAt, type PoseTrack } from '@/lib/upload/poseTrack'
 import Icon from '@/components/ui/Icon'
+import NoteLayer from './NoteLayer'
 
 /** Where a `vw` x `vh` picture lands inside a `W` x `H` box with object-fit: contain. */
 export function containRect(W: number, H: number, vw: number, vh: number) {
@@ -71,10 +74,12 @@ export default function SkeletonVideo({
   src,
   track,
   videoRef,
+  notes = [],
 }: {
   src: string
   track: PoseTrack | null
   videoRef?: RefObject<HTMLVideoElement | null>
+  notes?: VideoNote[]
 }) {
   const ownRef = useRef<HTMLVideoElement | null>(null)
   const ref = videoRef ?? ownRef
@@ -95,6 +100,25 @@ export default function SkeletonVideo({
   const speedMenuRef = useRef(false)
   const speedBoxRef = useRef<HTMLDivElement>(null)
   const idle = useRef(0)
+  // The player's size and where the picture sits in it, for drawing a note in page pixels.
+  const [frame, setFrame] = useState<{ W: number; H: number; box: ReturnType<typeof containRect> } | null>(null)
+  useEffect(() => {
+    const el = boxRef.current
+    const v = ref.current
+    if (!el || !v) return
+    const measure = () => {
+      const W = el.clientWidth, H = el.clientHeight
+      setFrame(v.videoWidth && W && H ? { W, H, box: containRect(W, H, v.videoWidth, v.videoHeight) } : null)
+    }
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    v.addEventListener('loadedmetadata', measure)
+    measure()
+    return () => {
+      ro.disconnect()
+      v.removeEventListener('loadedmetadata', measure)
+    }
+  }, [ref, src])
 
   // The skeleton, drawn for every frame the video shows.
   useEffect(() => {
@@ -181,6 +205,11 @@ export default function SkeletonVideo({
   useEffect(() => {
     if (!playing && full === 'off') setControls(true)
   }, [playing, full])
+  // Stopped on a note: the controls step aside so the whole body shows, until the pointer moves or a tap.
+  const noteKey = !playing ? noteAt(notes, time)?.t ?? null : null
+  useEffect(() => {
+    if (noteKey !== null) setControls(false)
+  }, [noteKey])
 
   const setFullMode = useCallback((mode: Full) => {
     fullRef.current = mode
@@ -293,6 +322,8 @@ export default function SkeletonVideo({
   }
 
   const isFull = full !== 'off'
+  const note = !playing && track && frame ? noteAt(notes, time) : null
+  const notePose = note && track ? poseAt(track, note.t * 1000) : null
   const btn = 'flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white'
 
   return (
@@ -315,6 +346,7 @@ export default function SkeletonVideo({
         className={isFull ? 'block h-full w-full object-contain' : 'block max-h-[70vh] w-full'}
       />
       <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+      {note && notePose && frame && <NoteLayer key={note.t} note={note} lm={notePose} box={frame.box} W={frame.W} H={frame.H} />}
 
       {/* A tap or click on the picture: play or pause (a tap first brings hidden controls back). */}
       <button
@@ -327,7 +359,7 @@ export default function SkeletonVideo({
         }}
         onDoubleClick={() => void toggleFull()}
       />
-      {!playing && (
+      {!playing && !note && (
         <span className="pointer-events-none absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm">
           <Icon name="play" size={30} />
         </span>

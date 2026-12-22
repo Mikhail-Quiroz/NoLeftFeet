@@ -289,3 +289,11 @@ body {
   body:has([data-fullscreen]) .app-top,
   body:has([data-fullscreen]) .app-bar { display: none; }
 }
+
+/* A note drawn on the results video (components/results/NoteLayer.tsx): its lines draw themselves in. */
+@keyframes note-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes note-fade { from { opacity: 0; } to { opacity: 1; } }
+.note-draw { stroke-dasharray: 1; animation: note-draw 0.5s ease-out both; }
+.note-fade { animation: note-fade 0.3s ease-out both; }
+.note-late { animation-delay: 0.35s; }
+@media (prefers-reduced-motion: reduce) { .note-draw, .note-fade { animation: none; } }
