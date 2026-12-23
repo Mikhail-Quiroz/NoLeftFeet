@@ -145,7 +145,7 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
           <h2 className="font-display text-2xl font-extrabold">I could not identify any moves.</h2>
           <p className="text-muted">
             I can coach split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
-            pirouettes, second turns, changing-spot second turns, chaîné and piqué turns; front and side battements, fan
+            pirouettes, second turns, changing-spot second turns, chaîné, piqué, leg hold, attitude and pencil turns; front and side battements, fan
             kicks and illusions; arabesques and straight jumps.
           </p>
           <button onClick={onDone} className="btn btn-sun">

@@ -35,6 +35,9 @@ const SHORT: Record<MoveKind, string> = {
   changingSpot: 'Ch. spot',
   chaine: 'Chaînés',
   pique: 'Piqués',
+  legHold: 'Leg hold',
+  attitude: 'Attitude',
+  pencil: 'Pencil',
   turnUnsure: 'Turn?',
 }
 
@@ -128,7 +131,7 @@ export default function Results({
             <h2 className="font-display text-2xl font-extrabold">I could not identify any moves.</h2>
             <p className="text-muted">
               I can coach split, switch, calypso, russian, firebird, tilt, switch tilt and switch arabesque leaps;
-              pirouettes, second turns, changing-spot second turns, chaîné and piqué turns; front and side battements, fan
+              pirouettes, second turns, changing-spot second turns, chaîné, piqué, leg hold, attitude and pencil turns; front and side battements, fan
               kicks and illusions; arabesques and straight jumps. Make sure your whole body stays in frame and that the
               clip keeps going for a second after your last move.
             </p>

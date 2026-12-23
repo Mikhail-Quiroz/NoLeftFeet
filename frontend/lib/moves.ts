@@ -30,6 +30,9 @@ export const MOVE_LABEL: Record<MoveKind, string> = {
   changingSpot: 'Changing-spot second turns',
   chaine: 'Chaîné turns',
   pique: 'Piqué turns',
+  legHold: 'Leg hold turns',
+  attitude: 'Attitude turns',
+  pencil: 'Pencil turns',
   // Spinning was certain; WHICH turn was not, so the label says so rather than implying a move
   // it could not identify.
   turnUnsure: 'Turn (type unsure)',
@@ -57,6 +60,9 @@ export const MOVE_TALLY: Record<MoveKind, string> = {
   changingSpot: 'Changing-spot second turns',
   chaine: 'Chaînés',
   pique: 'Piqués',
+  legHold: 'Leg hold turns',
+  attitude: 'Attitude turns',
+  pencil: 'Pencil turns',
   turnUnsure: 'Unsure turns',
 }
 
@@ -81,6 +87,9 @@ export const MOVE_VERB: Record<MoveKind, string> = {
   changingSpot: ' finished',
   chaine: ' finished',
   pique: ' finished',
+  legHold: ' finished',
+  attitude: ' finished',
+  pencil: ' finished',
   turnUnsure: '',
 }
 
@@ -105,6 +114,9 @@ export const MOVE_FAMILY: Record<MoveKind, MoveFamily> = {
   changingSpot: 'turn',
   chaine: 'turn',
   pique: 'turn',
+  legHold: 'turn',
+  attitude: 'turn',
+  pencil: 'turn',
   turnUnsure: 'turn',
 }
 
@@ -117,7 +129,7 @@ export const FAMILY_LABEL: Record<MoveFamily, string> = {
 /** The moves verified on real footage - the only ones the app names. Unsure kinds are not listed. */
 export const COACHED_MOVES: ReadonlyArray<{ family: MoveFamily; moves: MoveKind[] }> = [
   { family: 'leap', moves: ['jump', 'split', 'switch', 'calypso', 'russian', 'firebird', 'tiltJump', 'switchTilt', 'switchArabesque'] },
-  { family: 'turn', moves: ['pirouette', 'seconde', 'changingSpot', 'chaine', 'pique'] },
+  { family: 'turn', moves: ['pirouette', 'seconde', 'changingSpot', 'chaine', 'pique', 'legHold', 'attitude', 'pencil'] },
   { family: 'hold', moves: ['arabesque', 'frontBattement', 'sideBattement', 'fanKick', 'illusion'] },
 ]
 
