@@ -32,18 +32,19 @@ import type { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { JumpRepDetector, type JumpRepEvent } from './jumpDetector'
 import { ArabesqueDetector, type ArabesqueEvent } from './arabesqueDetector'
 import { TurnDetector, type TurnEvent } from './turnDetector'
+import { comboText } from './turnShapes'
 import { KickDetector, type KickEvent } from './kickDetector'
 import { IllusionDetector, type IllusionShape } from './illusionDetector'
 import { classifyJump, hasEntryTurn, type JumpContext, type JumpVerdict } from './jumpType'
 import { jumpMetrics } from './jumpMetrics'
-import { FOOT_POINTS, median } from './geometry'
+import { FOOT_POINTS, legElevation, median } from './geometry'
 
 export type MoveKind =
   | 'jump' | 'split' | 'switch' | 'calypso' | 'russian' | 'leapUnsure'
   | 'firebird' | 'tiltJump' | 'switchTilt' | 'switchArabesque'
   | 'arabesque'
   | 'frontBattement' | 'sideBattement' | 'fanKick' | 'illusion'
-  | 'pirouette' | 'seconde' | 'changingSpot' | 'chaine' | 'pique' | 'turnUnsure'
+  | 'pirouette' | 'seconde' | 'changingSpot' | 'chaine' | 'pique' | 'legHold' | 'attitude' | 'pencil' | 'turnUnsure'
 
 export interface MoveEvent {
   move: MoveKind
@@ -63,6 +64,20 @@ export interface MoveEvent {
 }
 
 export interface MoveEngineConfig {
+  /**
+   * Leg holds (2026-12-22). A "flight" with a leg held overhead - the ankle above the shoulders and a hand
+   * at the shin - on at least this share of its frames is a leg hold rising onto relevé, not a leap: one
+   * read as a 700 ms switch arabesque (55% of its frames), while 375 real leaps on all three readers
+   * showed it on none.
+   */
+  legHoldFlightShare: number
+  /**
+   * A kick whose leg is still up when it ends waits this long for a turn; a leg hold turn starting by
+   * then, or ending this long before the kick, owns the leg (the kick up into the hold, or out of it).
+   */
+  holdIntoTurnMs: number
+  /** "Still up": the kicking leg raised at least this far from hanging down (degrees). */
+  kickStillUpDeg: number
   /** An arabesque is held this long before it is emitted, so a take-off or a turn can veto it. */
   arabesqueHoldMs: number
   /** No arabesque within this long after a landing (the leg trailing out of a leap). */
@@ -131,6 +146,9 @@ export interface MoveEngineConfig {
 export const REFERENCE_ASPECT = 16 / 9
 
 export const DEFAULT_ENGINE_CONFIG: MoveEngineConfig = {
+  legHoldFlightShare: 0.25,
+  holdIntoTurnMs: 700,
+  kickStillUpDeg: 110,
   arabesqueHoldMs: 400,
   arabesqueAfterLandingMs: 600,
   arabesqueAfterTurnMs: 400,
@@ -197,7 +215,11 @@ export class MoveEngine {
   private turnActiveAtTakeoff = false
   private takeoffCtx: JumpContext = { entryTurnDeg: 0, entryTurnGapMs: Infinity, entryTurnDegPerS: 0 }
   /** Every turn sequence the detector closed recently, before arbitration: [start, end, rotation]. */
-  private closedTurns: Array<{ startMs: number; endMs: number; rotationDeg: number }> = []
+  private closedTurns: Array<{ startMs: number; endMs: number; rotationDeg: number; kind?: TurnEvent['kind']; workingLeg?: 'L' | 'R' }> = []
+  /** The last few seconds of the leg-hold pose (see legHoldFlightShare), a reading per frame. */
+  private holdPose: Array<{ t: number; hold: boolean }> = []
+  /** Each leg's lift on the latest frame, degrees from hanging down (NaN without world landmarks). */
+  private legUp: Record<'L' | 'R', number> = { L: NaN, R: NaN }
   private lastTurnEndMs = -Infinity
   /** The last minute of what the camera saw of the legs, a reading per frame. */
   private legReadings: LegReading[] = []
@@ -246,6 +268,7 @@ export class MoveEngine {
     // The picture as it would sit in a 16:9 frame of the same height: x rescaled, y unchanged.
     // World landmarks are in metres and need nothing. The identity on 16:9 footage.
     if (this.xScale !== 1) lm = lm.map((p) => ({ ...p, x: p.x * this.xScale }))
+    this.readHold(lm, tMs, world)
     const out: MoveEvent[] = []
     const phaseBefore = this.jump.debug.phase
 
@@ -285,6 +308,24 @@ export class MoveEngine {
 
     this.release(tMs, out)
     return out
+  }
+
+  /** The leg-hold pose on this frame (the higher ankle above the shoulders, a wrist at its shin), and each leg's lift. */
+  private readHold(lm: NormalizedLandmark[], tMs: number, world?: Landmark[]): void {
+    this.legUp = world && world.length > 28
+      ? { L: legElevation(lm, world, 23, 27), R: legElevation(lm, world, 24, 28) }
+      : { L: NaN, R: NaN }
+    const P = (i: number) => ({ x: lm[i].x * REFERENCE_ASPECT, y: lm[i].y })
+    const torso = Math.hypot((P(11).x + P(12).x - P(23).x - P(24).x) / 2, (P(11).y + P(12).y - P(23).y - P(24).y) / 2)
+    let hold = false
+    if (lm.length > 28 && torso > 1e-6) {
+      const a = lm[27].y < lm[28].y ? 27 : 28
+      const shin = { x: (P(a).x + P(a - 2).x) / 2, y: (P(a).y + P(a - 2).y) / 2 }
+      const d = Math.min(...[15, 16].flatMap((i) => [Math.hypot(P(i).x - P(a).x, P(i).y - P(a).y), Math.hypot(P(i).x - shin.x, P(i).y - shin.y)])) / torso
+      hold = lm[a].y < (lm[11].y + lm[12].y) / 2 && d < 0.45
+    }
+    this.holdPose.push({ t: tMs, hold })
+    while (tMs - this.holdPose[0].t > 5000) this.holdPose.shift()
   }
 
   private readLegs(lm: NormalizedLandmark[], tMs: number, world?: Landmark[]): void {
@@ -331,7 +372,7 @@ export class MoveEngine {
   }
 
   private addTurn(r: TurnEvent, tMs: number): void {
-    this.closedTurns.push({ startMs: r.startMs, endMs: r.endMs, rotationDeg: r.rotations * 360 })
+    this.closedTurns.push({ startMs: r.startMs, endMs: r.endMs, rotationDeg: r.rotations * 360, kind: r.kind, workingLeg: r.workingLeg })
     if (this.closedTurns.length > 6) this.closedTurns.shift()
     this.lastTurnEndMs = r.endMs
     this.pending.push({ kind: 'turn', releaseAt: tMs + (r.kind === 'chaine' ? this.cfg.chaineHoldMs : 0), ev: turnToMove(r, tMs) })
@@ -374,6 +415,15 @@ export class MoveEngine {
     if (inTurn) {
       this.flights.push({ takeoffMs: j.takeoffMs, landingMs: j.landingMs, move: 'in-turn hop' })
       this.drop(tMs, `hop inside a turn (rise ${j.riseTorso.toFixed(2)}, ${j.airborneMs.toFixed(0)} ms)`)
+      return
+    }
+    // A leg held overhead through the "flight": a leg hold rising onto relevé, not a leap. Logged as a
+    // hop, so it owns no turn and the leg hold turn it belongs to is counted.
+    const during = this.holdPose.filter((h) => h.t >= j.takeoffMs && h.t <= j.landingMs)
+    const holdShare = during.length ? during.filter((h) => h.hold).length / during.length : 0
+    if (holdShare >= this.cfg.legHoldFlightShare) {
+      this.flights.push({ takeoffMs: j.takeoffMs, landingMs: j.landingMs, move: 'hop' })
+      this.drop(tMs, `flight with a leg held overhead on ${(holdShare * 100).toFixed(0)}% of it: a leg hold, not a leap (rise ${j.riseTorso.toFixed(2)}, ${j.airborneMs.toFixed(0)} ms)`)
       return
     }
     const verdict = classifyJump(j, this.turn.recentSpins, ctx)
@@ -537,6 +587,16 @@ export class MoveEngine {
       if (p.kind === 'kick') {
         // A leg in second whipping round a turn can read as a kick: wait for the turn to close.
         if (this.turn.isActive(90)) { keep.push(p); continue }
+        // A leg kicked up and kept up may be going into a leg hold turn: wait for the turn, then let a
+        // leg hold turn have the leg (the kick up into the hold, or the leg let down out of it).
+        const leg = p.ev.source.kick?.leg
+        const wait = this.cfg.holdIntoTurnMs
+        const td = this.turn.debug
+        if (leg && ((this.turn.isActive() && td.startMs <= p.ev.endMs + wait) ||
+            (this.legUp[leg] >= this.cfg.kickStillUpDeg && tMs - p.ev.endMs <= wait))) { keep.push(p); continue }
+        const hold = leg && this.closedTurns.find((t) => t.kind === 'legHold' && t.workingLeg === leg &&
+          t.startMs <= p.ev.endMs + wait && t.endMs >= p.ev.startMs - wait)
+        if (hold) { this.drop(tMs, `${p.ev.move} into or out of a leg hold turn dropped`); continue }
         const inTurn = this.closedTurns.find((t) => t.rotationDeg >= 300 && t.startMs <= p.ev.endMs && t.endMs >= p.ev.startMs)
         // A rise onto the toes in a kick reads as a hop; only a real jump owns the leg.
         const leap = this.flights.find((f) => !(f.move === 'hop' || f.move === 'sashay' || f.move === 'in-turn hop') &&
@@ -583,9 +643,14 @@ function turnToMove(r: TurnEvent, tMs: number): MoveEvent {
     : r.kind === 'seconde' ? (r.changingSpot ? 'changingSpot' : 'seconde')
     : r.kind === 'chaine' ? 'chaine'
     : r.kind === 'pique' ? 'pique'
+    : r.kind === 'legHold' || r.kind === 'attitude' || r.kind === 'pencil' ? r.kind
     : 'turnUnsure'
-  const count = r.kind === 'pique' ? (r.turns ?? r.rotations) : r.kind === 'seconde' ? (r.secondeTurns ?? r.rotations) : r.rotations
-  const detail = r.kind === 'seconde'
+  // A combo counts the turns of the shape it is named for (a held attitude is an attitude).
+  const own = (r.segments ?? []).filter((sg) => (sg.shape === 'heldAttitude' ? 'attitude' : sg.shape) === r.kind)
+  const count = r.kind === 'pique' ? (r.turns ?? r.rotations) : r.kind === 'seconde' ? (r.secondeTurns ?? r.rotations)
+    : r.segments ? own.reduce((a, sg) => a + sg.turns, 0) || r.rotations : r.rotations
+  const detail = r.segments ? comboText(r.segments)
+    : r.kind === 'seconde'
     ? `${count} second turn${count === 1 ? '' : 's'}${r.floaters ? ' with floaters' : ''}${r.finishTurns ? ` + ${r.finishTurns} pirouette${r.finishTurns === 1 ? '' : 's'}` : ''}`
     : r.kind === 'pique' ? `${count} piqué turn${count === 1 ? '' : 's'}`
     : `${count} rotation${count === 1 ? '' : 's'}`

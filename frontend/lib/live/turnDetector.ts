@@ -48,6 +48,7 @@
 // image-plane angles of a limb pointing at the lens are meaningless.
 import type { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { angleAt, angleAt3, footLowestY, kneeReading, legElevation, lowestFootY, TimedRollingBaseline, TimedRunningBodyScale, type Point3 } from './geometry'
+import { comboText, mainShape, rotationShapes, shapeMetrics, shapeSegments, type TurnShape } from './turnShapes'
 
 const NOSE = 0, L_EAR = 7, R_EAR = 8
 const L_SHOULDER = 11, R_SHOULDER = 12
@@ -219,7 +220,7 @@ export const DEFAULT_TURN_CONFIG: TurnDetectorConfig = {
   feetInFrameMaxY: 0.99,
 }
 
-export type TurnKind = 'pirouette' | 'seconde' | 'chaine' | 'pique' | 'turn'
+export type TurnKind = 'pirouette' | 'seconde' | 'chaine' | 'pique' | 'legHold' | 'attitude' | 'pencil' | 'turn'
 
 export interface TurnEvent {
   /** What kind of turn the sequence was. 'turn' is counted but carries no metrics at all. */
@@ -233,6 +234,11 @@ export interface TurnEvent {
   finishTurns?: number
   /** Piqué series: how many piqué turns (a double counts twice). */
   turns?: number
+  /**
+   * Leg hold, attitude and pencil turns (see turnShapes.ts): the sequence as danced, one run of turns per
+   * shape, in order - "3 pencil turns + 3 held attitude turns + 3 leg hold turns".
+   */
+  segments?: Array<{ shape: TurnShape; turns: number }>
   /** À la seconde: the spot moved during the second turns (see spotChanges). */
   changingSpot?: boolean
   /**
@@ -1074,6 +1080,28 @@ export class TurnDetector {
     }
     const summary = `P${nP} E${nE} D${nD}/${n} phases ${solid.map((p) => `${p.side}${p.end - p.start + 1}(P${p.nP}E${p.nE},${p.rotDeg.toFixed(0)}deg)`).join(' ')} ${direction ?? 'dir?'} travel ${travel.toFixed(2)} rot ${rotationDeg.toFixed(0)}`
     const mids = (idx: number[]) => idx.map((i) => frames[i]).filter((f) => f.world) as Array<TurnFrame & { world: Landmark[] }>
+
+    // 0. Leg hold, attitude and pencil turns, alone or in any combo with each other and with second turns
+    //    and pirouettes, named rotation by rotation (turnShapes.ts). A sequence with none of them carries
+    //    on below exactly as before: on the reference footage no rotation of any other turn read as one.
+    const wholeTurns = Math.max(1, Math.round(rotationDeg / 360))
+    const shapeFrames = frames.map((f, i) => ({ lm: f.lm, world: f.world, theta: f.theta, state: states[i].state }))
+    const rots = rotationShapes(shapeFrames, wholeTurns, workingLeg, { aspect: c.aspect })
+    const segs = shapeSegments(rots)
+    if (segs) {
+      const move = mainShape(segs)
+      const own = segs.filter((sg) => (sg.shape === 'heldAttitude' ? 'attitude' : sg.shape) === move).flatMap((sg) => sg.idx)
+      const shown = (v: number) => (Number.isFinite(v) ? v.toFixed(0) : '-')
+      return {
+        ...base,
+        kind: move,
+        type: 'turn',
+        rotations: wholeTurns,
+        segments: segs.map(({ shape, turns }) => ({ shape, turns })),
+        metrics: shapeMetrics(move, shapeFrames, own, workingLeg, { aspect: c.aspect }),
+        reason: `${comboText(segs)}: [${rots.map((r) => `${r.shape ?? '?'} k${shown(r.kneeW)}/${shown(r.kneeSLow)} t${shown(r.thigh)}/${shown(r.thighHigh)} h${(r.hold * 100).toFixed(0)} g${(r.grip * 100).toFixed(0)} b${shown(r.behind)} E${(r.eShare * 100).toFixed(0)} P${(r.pShare * 100).toFixed(0)} D${(r.dShare * 100).toFixed(0)} n${r.idx.length}`).join(' | ')}]: ${summary}`,
+      }
+    }
 
     // 1. À la seconde: the leg is out to the side, straight and lifted, for a real share of the
     //    raised frames - and before any passé finish, which is how these sequences end.

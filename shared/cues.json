@@ -395,6 +395,36 @@
     "why": "A floater stays up the whole time. Bending the knee turns it back into a regular second turn.",
     "drill": "Do slow floaters with your arms up. Do 2 in a row and ensure your standing knee stays locked."
   },
+  "leghold_straight_leg": {
+    "cue": "Fully straighten the leg you're holding so the knee is locked.",
+    "why": "A bent knee shortens the line and makes the hold look unfinished.",
+    "drill": "Kick your leg up to the side, catch it at the top and hold it with the knee locked. Repeat 10 times on both sides for 3 seconds."
+  },
+  "leghold_leg_higher": {
+    "cue": "Bring the leg you're holding all the way up.",
+    "why": "A leg held all the way up gives the turn its long, clean line.",
+    "drill": "Holding a bar or wall, pull your leg up to the side, turned out and in line with your body. Repeat 10 times on both sides for 3 seconds."
+  },
+  "leghold_torso_upright": {
+    "cue": "Keep your torso upright. Bring your leg up to you, not your body down to your leg.",
+    "why": "Leaning toward your leg pulls your weight off your standing leg and tips the turn.",
+    "drill": "Facing a mirror, hold your leg up and ensure your shoulders stay over your hips. Repeat 10 times on both sides for 3 seconds."
+  },
+  "pencil_straight_leg": {
+    "cue": "Fully straighten your working leg in your pencil turns.",
+    "why": "Both legs straight is what makes it a pencil turn. A bent knee breaks the line.",
+    "drill": "Holding a bar or wall, rise to relevé with both legs straight and your working foot just off the floor. Repeat 10 times on both sides for 3 seconds."
+  },
+  "attitude_lift_knee": {
+    "cue": "Lift your attitude knee to hip height or higher.",
+    "why": "A low attitude looks unfinished. A lifted knee keeps the curve of the leg.",
+    "drill": "Holding a bar or wall, lift your leg to attitude behind with the knee at hip height. Repeat 10 times on both sides for 3 seconds."
+  },
+  "praise_leg_high": {
+    "cue": "Your leg was all the way up!",
+    "why": "A fully lifted leg gives the turn its long line.",
+    "drill": "Keep it: hold your leg up for 3 seconds before each turn to keep the strength."
+  },
   "fan_full_circle": {
     "cue": "Finish the circle. Sweep your leg down the other side instead of dropping it.",
     "why": "A fan kick should draw one big circle. Dropping the leg flattens the second half.",
