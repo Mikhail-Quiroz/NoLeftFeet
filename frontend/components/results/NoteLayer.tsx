@@ -41,7 +41,7 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
     const r = Math.max(14, 0.06 * box.h)
     art = (
       <g fill="none">
-        <circle cx={j.x} cy={j.y} r={r} stroke={SHADE} strokeWidth={shade} />
+        <circle cx={j.x} cy={j.y} r={r} stroke={SHADE} strokeWidth={shade} pathLength={1} className="note-draw" />
         <circle cx={j.x} cy={j.y} r={r} stroke={INK} strokeWidth={line} pathLength={1} className="note-draw" />
       </g>
     )
@@ -79,11 +79,11 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         {note.kind === 'reach' && (
           <>
-            <line x1={h.x} y1={h.y} x2={ex} y2={h.y} stroke={SHADE} strokeWidth={shade} />
+            <line x1={h.x} y1={h.y} x2={ex} y2={h.y} stroke={SHADE} strokeWidth={shade} className="note-fade" />
             <line x1={h.x} y1={h.y} x2={ex} y2={h.y} stroke={INK} strokeWidth={line} strokeDasharray={`${11 * s} ${8 * s}`} className="note-fade" />
           </>
         )}
-        <circle cx={a.x} cy={a.y} r={foot} stroke={SHADE} strokeWidth={shade} />
+        <circle cx={a.x} cy={a.y} r={foot} stroke={SHADE} strokeWidth={shade} pathLength={1} className="note-draw" />
         <circle cx={a.x} cy={a.y} r={foot} stroke={INK} strokeWidth={line} pathLength={1} className="note-draw" />
         {straightUp && (
           <>
@@ -93,7 +93,7 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
         )}
         {arc && (
           <>
-            <path d={curve} stroke={SHADE} strokeWidth={shade} />
+            <path d={curve} stroke={SHADE} strokeWidth={shade} pathLength={1} className="note-draw note-late" />
             <path d={curve} stroke={INK} strokeWidth={line} pathLength={1} className="note-draw note-late" />
             <path d={head} stroke={SHADE} strokeWidth={shade} className="note-fade note-late" />
             <path d={head} stroke={INK} strokeWidth={line} className="note-fade note-late" />
