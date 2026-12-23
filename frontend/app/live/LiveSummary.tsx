@@ -156,44 +156,49 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
     )
   }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow">Live session · today at {when}</p>
-          <h1 className="mt-1 font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl">
-            Session <span className="text-rose-deep">summary</span>
-          </h1>
-          <p className="mt-2 text-muted">
-            Danced {formatSpan((data.endMs - data.startMs) / 1000)} · {moves} move{moves === 1 ? '' : 's'}
-            {praised > 0 && ` · ${praised} with nothing to correct`}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {save.kind === 'saved' ? (
-            <Link href={`/session/${save.id}`} className="btn btn-dark">
-              <Icon name="check" size={18} /> Saved · open in Sessions
-            </Link>
-          ) : (
-            <button onClick={doSave} disabled={save.kind === 'saving' || reel.kind === 'cutting'} className="btn btn-sun">
-              {save.kind === 'saving' ? 'Saving…' : 'Save to Sessions'}
-            </button>
-          )}
-          {reel.kind === 'ready' && (
-            <a
-              href={reel.url}
-              download={`live-highlights-${data.startedAt.toISOString().slice(0, 10)}.${extensionFor(reel.reel.type)}`}
-              className="btn btn-outline"
-            >
-              Download highlight video
-            </a>
-          )}
-          <button onClick={onDone} className="btn btn-quiet">New session</button>
-        </div>
-      </div>
+  const head = (
+    <>
+      <p className="text-[0.92rem] font-semibold">Live session · today at {when}</p>
+      <h1 className="mt-1 font-display text-[2.2rem] leading-tight sm:text-[2.4rem]">Session summary</h1>
+      <p className="text-[0.92rem] text-muted">
+        Danced {formatSpan((data.endMs - data.startMs) / 1000)} · {moves} move{moves === 1 ? '' : 's'}
+        {praised > 0 && ` · ${praised} with nothing to correct`}
+      </p>
+    </>
+  )
+  const side = (
+    <div className="flex flex-wrap gap-2">
+      {save.kind === 'saved' ? (
+        <Link href={`/session/${save.id}`} className="btn btn-sea btn-sm">
+          <Icon name="check" size={16} /> Saved · open in Sessions
+        </Link>
+      ) : (
+        <button onClick={doSave} disabled={save.kind === 'saving' || reel.kind === 'cutting'} className="btn btn-sea btn-sm">
+          {save.kind === 'saving' ? 'Saving…' : 'Save to Sessions'}
+        </button>
+      )}
+      {reel.kind === 'ready' && (
+        <a
+          href={reel.url}
+          download={`live-highlights-${data.startedAt.toISOString().slice(0, 10)}.${extensionFor(reel.reel.type)}`}
+          className="btn btn-sea-quiet btn-sm"
+        >
+          Download video
+        </a>
+      )}
+      <button onClick={onDone} className="btn btn-sea-quiet btn-sm">New session</button>
+    </div>
+  )
 
+  return (
+    <div className="space-y-4">
+      {reel.kind === 'cutting' ? (
+        <div className="grid gap-x-6 lg:grid-cols-[minmax(0,1fr)_400px]"><div>{head}</div><div className="flex items-end pb-2">{side}</div></div>
+      ) : (
+        <Results report={report} videoSrc={reelUrl} track={reel.kind === 'ready' ? reel.track : null} head={head} side={side} />
+      )}
       {save.kind === 'failed' && (
-        <p className="rounded-3xl bg-blush px-4 py-3 text-sm text-berry">{save.message}</p>
+        <p className="cream rounded-2xl bg-blush px-4 py-3 text-sm text-berry">{save.message}</p>
       )}
 
       {reel.kind === 'cutting' && (
@@ -211,27 +216,27 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
       )}
 
       {reel.kind === 'none' && !data.type && (
-        <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
+        <p className="cream flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
           This session was not recorded so there&rsquo;s no highlight video. Turn on &ldquo;Record a highlight
           video&rdquo; before starting to get one.
         </p>
       )}
       {reel.kind === 'failed' && (
-        <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
+        <p className="cream flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
           While the highlight video couldn&rsquo;t be recorded, the session summary was still created.
         </p>
       )}
       {data.capped && reel.kind === 'ready' && (
-        <p className="flex items-start gap-2 rounded-3xl bg-surface px-4 py-3 text-sm text-muted">
+        <p className="cream flex items-start gap-2 rounded-2xl bg-surface px-4 py-3 text-sm text-muted">
           <Icon name="info" size={18} className="mt-0.5 shrink-0" />
           The highlight video stops recording after {RECORD_LIMIT_MS / 60_000} minutes, so moves after that are analyzed but
           not in the video.
         </p>
       )}
 
-      {reel.kind !== 'cutting' && <Results report={report} videoSrc={reelUrl} track={reel.kind === 'ready' ? reel.track : null} />}
+
     </div>
   )
 }

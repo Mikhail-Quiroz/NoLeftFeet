@@ -4,6 +4,7 @@
 // reach with an arrow up to it, and the label in a peach pill. Drawn in the page's pixels over the
 // picture, so it looks the same size on a phone and in full screen. The lines draw themselves in.
 import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
+import { useId } from 'react'
 import Icon from '@/components/ui/Icon'
 import type { VideoNote } from '@/lib/upload/notes'
 
@@ -12,21 +13,36 @@ const SHADE = 'rgb(20 35 58 / 0.55)'
 
 interface Box { x: number; y: number; w: number; h: number }
 
-export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm: NormalizedLandmark[]; box: Box; W: number; H: number }) {
+/**
+ * `box`: where the whole picture sits, in the layer's pixels. `view`: the part of it that can be seen (a
+ * still cropped around the dancer; the whole picture by default). `avoid`: a corner the label keeps off
+ * (the video's "Hide skeleton" button). `bare` leaves the label off (small tiles).
+ */
+export default function NoteLayer({ note, lm, box, W, H, view = box, avoid = { right: 200, bottom: 58 }, bare = false }: {
+  note: VideoNote
+  lm: NormalizedLandmark[]
+  box: Box
+  W: number
+  H: number
+  view?: Box
+  avoid?: { right: number; bottom: number } | null
+  bare?: boolean
+}) {
+  const clip = `note-${useId().replace(/[^a-zA-Z0-9]/g, '')}`
   const at = (j: number) => ({ x: box.x + lm[j].x * box.w, y: box.y + lm[j].y * box.h })
-  const s = Math.max(0.6, Math.min(1.4, box.h / 420))
+  const s = Math.max(0.6, Math.min(1.4, view.h / 420))
   const line = 3.5 * s
   const shade = 8.5 * s
   const pillW = note.label.length * 7.2 + 40
   const PILL_H = 28
-  const clampX = (x: number) => Math.max(box.x + 6, Math.min(box.x + box.w - pillW - 6, x))
-  const clampY = (y: number) => Math.max(box.y + 6, Math.min(box.y + box.h - PILL_H - 6, y))
+  const clampX = (x: number) => Math.max(view.x + 6, Math.min(view.x + view.w - pillW - 6, x))
+  const clampY = (y: number) => Math.max(view.y + 6, Math.min(view.y + view.h - PILL_H - 6, y))
   // The label goes in the first of its spots that fits in the picture and keeps off the "Hide skeleton"
   // button in the top left corner; if none does, the first spot, kept inside the picture.
-  const SKELETON_BUTTON = { right: 200, bottom: 58 }
+  const SKELETON_BUTTON = avoid ?? { right: -1, bottom: -1 }
   const place = (spots: Array<{ left: number; top: number }>) => {
     const fits = (p: { left: number; top: number }) =>
-      p.left >= box.x + 4 && p.left + pillW <= box.x + box.w - 4 && p.top >= box.y + 4 && p.top + PILL_H <= box.y + box.h - 4 &&
+      p.left >= view.x + 4 && p.left + pillW <= view.x + view.w - 4 && p.top >= view.y + 4 && p.top + PILL_H <= view.y + view.h - 4 &&
       !(p.left < SKELETON_BUTTON.right && p.top < SKELETON_BUTTON.bottom)
     const ok = spots.find(fits)
     return ok ?? { left: clampX(spots[0].left), top: Math.max(clampY(spots[0].top), SKELETON_BUTTON.bottom) }
@@ -38,7 +54,7 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
 
   if (note.kind === 'ring' && note.joint !== undefined) {
     const j = at(note.joint)
-    const r = Math.max(14, 0.06 * box.h)
+    const r = Math.max(14, 0.06 * view.h)
     art = (
       <g fill="none">
         <circle cx={j.x} cy={j.y} r={r} stroke={SHADE} strokeWidth={shade} pathLength={1} className="note-draw" />
@@ -56,7 +72,7 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
     const h = at(note.hip), a = at(note.ankle)
     const side = a.x >= h.x ? 1 : -1
     const len = Math.max(1, Math.hypot(a.x - h.x, a.y - h.y))
-    const foot = Math.max(11, 0.045 * box.h)
+    const foot = Math.max(11, 0.045 * view.h)
     // Angles from level with the hip, downward positive; the arrow turns the leg about the hip.
     const pt = (th: number) => ({ x: h.x + side * len * Math.cos(th), y: h.y + len * Math.sin(th) })
     const thFoot = Math.atan2(a.y - h.y, Math.abs(a.x - h.x))
@@ -122,17 +138,17 @@ export default function NoteLayer({ note, lm, box, W, H }: { note: VideoNote; lm
     <div className="pointer-events-none absolute inset-0">
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
         <defs>
-          <clipPath id="note-picture"><rect x={box.x} y={box.y} width={box.w} height={box.h} /></clipPath>
+          <clipPath id={clip}><rect x={view.x} y={view.y} width={view.w} height={view.h} /></clipPath>
         </defs>
-        <g clipPath="url(#note-picture)">{art}</g>
+        <g clipPath={`url(#${clip})`}>{art}</g>
       </svg>
-      <span
+      {!bare && <span
         className="note-fade note-late absolute flex items-center gap-1 whitespace-nowrap rounded-full bg-peach px-2.5 py-1 text-[13px] font-semibold text-ink shadow-[0_4px_10px_rgb(0_0_0/0.3)]"
         style={pill}
       >
         {icon}
         {note.label}
-      </span>
+      </span>}
     </div>
   )
 }

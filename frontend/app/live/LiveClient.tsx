@@ -15,7 +15,7 @@ import { feedbackFor } from '@/lib/upload/report'
 import { useWakeLock } from '@/lib/useWakeLock'
 import { Feedback } from '@/components/results/Results'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
+import Sheet from '@/components/ui/Sheet'
 import MoveIcon from '@/components/ui/MoveIcon'
 import LiveDemo from '@/components/front/LiveDemo'
 import LiveSummary, { type LiveSessionData } from './LiveSummary'
@@ -142,6 +142,7 @@ export default function LiveClient() {
   const [summary, setSummary] = useState<LiveSessionData | null>(null)
   const [showDebug, setShowDebug] = useState(false)
   const [demo, setDemo] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
   const [showDemo, setShowDemo] = useState(false)   // the recorded live demo (components/front/LiveDemo.tsx), not ?demo
 
   useEffect(() => () => {
@@ -563,110 +564,124 @@ export default function LiveClient() {
   // The summary is a results page: cream, at the upload results' width (its charts and the reel need it).
   if (stage === 'summary' && summary) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+      <div className="sea-in mx-auto w-full max-w-[1180px] space-y-6 px-4 pt-2 sm:px-6">
         <LiveSummary data={summary} onDone={resetSession} />
         <Disclaimer />
       </div>
     )
   }
 
+  const before = stage === 'idle' || stage === 'starting' || stage === 'error'
+  const tips = (
+    <>
+      <p className="flex items-start gap-2.5"><Icon name="camera" size={19} className="mt-0.5 shrink-0" />Ensure your whole body can be fully seen.</p>
+      <p className="flex items-start gap-2.5"><Icon name="info" size={19} className="mt-0.5 shrink-0" />You are only filmed during live sessions.</p>
+      {recordSupported && (
+        <p className="flex items-start gap-2.5"><Icon name="sparkle" size={19} className="mt-0.5 shrink-0" />With Save video on, I keep a highlight video of your moves with the session.</p>
+      )}
+    </>
+  )
+
   return (
-    // Cream like a session's own page: the title on the page, the cards straight on it. Before a session,
-    // on a laptop or tablet, the column is as narrow as the start card's bold line (see below).
-    <div className={`mx-auto w-full animate-enter space-y-6 px-3.5 pt-4 sm:px-6 sm:pt-6 ${stage === 'active' ? 'max-w-6xl' : 'max-w-3xl'} ${stage === 'idle' ? 'md:w-min' : ''}`}>
-      {/* While dancing, a phone gives the title's room to the video. */}
-      <header className={`${stage === 'active' ? 'hidden sm:flex' : 'flex'} flex-wrap items-end justify-between gap-3`}>
+    <div className="sea-in mx-auto w-full max-w-[1180px] px-3 pt-2 sm:px-6">
+      {infoOpen && (
+        <Sheet title="Good to know" onClose={() => setInfoOpen(false)}>
+          <div className="mt-4 space-y-3 text-[0.93rem]">
+            {tips}
+            <p className="pt-2 text-[0.8rem] leading-relaxed text-muted">
+              Feedback is approximate and depends on lighting and camera angle. NoLeftFeet is a practice aid, not a
+              medical or safety guide. NoLeftFeet is not liable for any injuries.
+            </p>
+          </div>
+        </Sheet>
+      )}
+      {showDemo && <LiveDemo onClose={() => setShowDemo(false)} cta={{ label: 'Try it yourself', onClick: () => { setShowDemo(false); void startSession() } }} />}
+      {demo && (
+        <input
+          ref={demoInputRef}
+          type="file"
+          accept="video/*"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (!f) return
+            demoFileRef.current = f
+            void startSession()
+          }}
+        />
+      )}
+
+      {/* While dancing, a phone gives the title's room to the camera. */}
+      <header className={`${stage === 'active' ? 'hidden sm:flex' : 'flex'} mt-3 items-start justify-between gap-3 px-1 lg:mt-6`}>
         <div>
-          <p className="eyebrow">Practice with your camera</p>
-          <h1 className="mt-1 font-display text-[clamp(2.4rem,5.6vw,4rem)] leading-[1.05]">
-            Live coaching
-          </h1>
-          <p className="mt-2 max-w-md text-muted">After live coaching, a session summary will be given.</p>
+          <h1 className="font-display text-[2.4rem] leading-tight lg:text-[2.8rem]">Live</h1>
+          <p className="text-[1rem] text-muted">I&rsquo;ll give you corrections as you go.</p>
         </div>
-        {showDebug && stage === 'active' && <span className="chip bg-surface text-muted">{fps} fps</span>}
+        <button onClick={() => setInfoOpen(true)} aria-label="Good to know" aria-haspopup="dialog" className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgb(4_12_24/0.38)] min-[901px]:hidden">
+          <Icon name="info" size={20} />
+        </button>
+        {showDebug && stage === 'active' && <span className="chip bg-surface text-ink">{fps} fps</span>}
       </header>
 
-      {/* Idle: explainer + start */}
-      {stage === 'idle' && (
-        <div className="card relative overflow-hidden rounded-[2.25rem] p-6 sm:p-8">
-          {/* On a laptop or tablet the bold line stays on one line and sets the card's width, so the white
-              space either side of it is equal. Everything else wraps to that width. */}
-          <div className="relative z-10 space-y-4">
-            <p className="text-lg font-semibold leading-snug md:whitespace-nowrap">
-              Dance in front of the camera and get technique-backed critiques!
-            </p>
-            <p className="text-muted">
-              You are only filmed during live sessions.
-            </p>
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <Icon name="info" size={16} className="shrink-0" />
-              Ensure your whole body can be fully seen.
-            </p>
-            {recordSupported && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={recordPref}
-                onClick={() => chooseRecording(!recordPref)}
-                className="flex w-full items-start gap-3 rounded-3xl bg-teal-soft p-4 text-left"
-              >
-                <span className={`mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${recordPref ? 'bg-ink' : 'bg-line'}`}>
-                  <span className={`h-5 w-5 rounded-full bg-surface transition-transform ${recordPref ? 'translate-x-5' : ''}`} />
-                </span>
-                <span>
-                  <span className="block font-bold">Record a highlight video</span>
-                  <span className="block text-pretty text-sm text-muted">
-                    A video composed of your moves will be created and shown in the session summary.
-                  </span>
-                </span>
-              </button>
-            )}
-          </div>
-          <div className="mt-6 flex items-end justify-between gap-4">
-            {/* Start, and quietly beside it the recorded demo (the user: "dont overwhelm"). */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-              <button onClick={startSession} className="btn btn-sun px-8 py-4 text-base">
-                <Icon name="camera" size={20} /> Start
-              </button>
-              <button type="button" onClick={() => setShowDemo(true)} className="btn btn-quiet">
-                <Icon name="play" size={14} /> See a live demo
-              </button>
+      {/* Before a session: the camera's frame (it turns on with Start), with the controls on it, beside the
+          panel that will list the moves. */}
+      {before && (
+        <div className="mt-5 grid grid-cols-1 gap-5 min-[901px]:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="relative aspect-[3/4] max-h-[calc(100svh-15rem)] w-full overflow-hidden rounded-[24px] bg-[#14233A] text-[#F8E6D6] sm:aspect-video sm:max-h-none">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,rgb(111_143_165/0.25),transparent)]" />
+            <div className="absolute inset-x-[8%] bottom-[30%] top-[16%] sm:inset-x-[30%] sm:bottom-[26%] sm:top-[16%]" aria-hidden>
+              {['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[14px]', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[14px]',
+                'bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-[14px]', 'bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-[14px]'].map((c) => (
+                <i key={c} className={`absolute h-[34px] w-[34px] border-[rgb(248_230_214/0.9)] ${c}`} />
+              ))}
             </div>
-            {demo && (
-              <input
-                ref={demoInputRef}
-                type="file"
-                accept="video/*"
-                hidden
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  e.target.value = ''
-                  if (!f) return
-                  demoFileRef.current = f
-                  void startSession()
-                }}
-              />
+            <p className="absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#14233A]/80 px-3.5 py-1.5 text-[0.85rem] font-semibold sm:text-[0.9rem]">
+              <Icon name="camera" size={15} strokeWidth={2.4} />Fit your whole body in the frame
+            </p>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#14233A] via-[#14233A]/75 to-transparent" />
+
+            {stage === 'error' ? (
+              <div className="cream absolute inset-x-4 bottom-4 space-y-2 rounded-2xl bg-blush p-4 sm:inset-x-auto sm:left-1/2 sm:w-[26rem] sm:-translate-x-1/2">
+                <p className="font-display text-xl text-berry">{ERROR_COPY[errorKind].title}</p>
+                <p className="text-[0.92rem]">{ERROR_COPY[errorKind].body}</p>
+                <button onClick={startSession} className="btn btn-dark btn-sm">Try again</button>
+              </div>
+            ) : (
+              <div className="absolute inset-x-0 bottom-5 flex items-center justify-between px-4 sm:justify-center sm:gap-14">
+                {recordSupported ? (
+                  <button onClick={() => chooseRecording(!recordPref)} role="switch" aria-checked={recordPref} aria-label="Save video"
+                    className="flex w-[104px] flex-col items-center gap-1 text-[0.75rem] font-semibold sm:w-[120px] sm:text-[0.8rem]">
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-full ${recordPref ? 'bg-[#F8E6D6]' : 'bg-[#F8E6D6]/15'}`}>
+                      <i className={`h-3.5 w-3.5 rounded-full ${recordPref ? 'bg-[#C0565F]' : 'border-2 border-[#F8E6D6]'}`} />
+                    </span>
+                    Save video: {recordPref ? 'on' : 'off'}
+                  </button>
+                ) : <span className="w-[104px] sm:w-[120px]" />}
+                <button onClick={startSession} disabled={stage === 'starting'} className="shutter" aria-label="Start">
+                  <span className="shutter-in">
+                    {stage === 'starting' ? <span className="h-6 w-6 animate-spin rounded-full border-[3px] border-ink border-t-transparent" aria-label="Waking up the camera" /> : 'Start'}
+                  </span>
+                </button>
+                <button onClick={() => setShowDemo(true)} className="flex w-[104px] flex-col items-center gap-1 text-[0.75rem] font-semibold sm:w-[120px] sm:text-[0.8rem]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F8E6D6]/15"><Icon name="play" size={18} /></span>
+                  Live demo
+                </button>
+              </div>
             )}
-            <Mascot color="sun" width={150} look={-1} className="-mb-8" />
           </div>
-          {showDemo && <LiveDemo onClose={() => setShowDemo(false)} cta={{ label: 'Try it yourself', onClick: () => { setShowDemo(false); void startSession() } }} />}
-        </div>
-      )}
 
-      {/* Starting */}
-      {stage === 'starting' && (
-        <div className="card flex items-center gap-3 p-6 text-muted">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink border-t-transparent" />
-          Waking up the camera…
-        </div>
-      )}
-
-      {/* Error states */}
-      {stage === 'error' && (
-        <div className="space-y-4 rounded-[2.25rem] bg-blush p-6">
-          <p className="font-display text-xl text-berry">{ERROR_COPY[errorKind].title}</p>
-          <p>{ERROR_COPY[errorKind].body}</p>
-          <button onClick={startSession} className="btn btn-dark">Try again</button>
+          {/* The one pink panel. */}
+          <aside className="band hidden flex-col rounded-[24px] p-5 min-[901px]:flex" aria-label="This session">
+            <div className="flex items-baseline justify-between">
+              <h2 className="font-display text-[1.5rem]">This session</h2>
+              <span className="text-[0.9rem] font-semibold">0 moves</span>
+            </div>
+            <div className="mt-3 space-y-3 text-[0.93rem]">
+              <p>{stage === 'starting' ? 'Waking up the camera…' : 'Your moves show here as you dance.'}</p>
+              {tips}
+            </div>
+          </aside>
         </div>
       )}
 
@@ -674,15 +689,15 @@ export default function LiveClient() {
           with the counts on it and the controls under it, and beside it one panel listing the moves as
           they happen. A phone: the camera takes the whole screen (data-fullscreen hides the header and the
           tab bar), and the list opens from the count at the top as a sheet over the camera. */}
-      <div className={stage === 'active' ? 'space-y-4' : 'hidden'} data-fullscreen={stage === 'active' ? '' : undefined}>
-        <div className="grid grid-cols-1 gap-3.5 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,360px)] min-[901px]:items-stretch">
+      <div className={stage === 'active' ? 'mt-5 space-y-4' : 'hidden'} data-fullscreen={stage === 'active' ? '' : undefined}>
+        <div className="grid grid-cols-1 gap-5 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,360px)] min-[901px]:items-stretch">
           <div
-            className="fixed inset-0 z-30 flex items-center justify-center bg-[#1b1f2a] sm:relative sm:inset-auto sm:z-auto sm:min-h-[420px] sm:rounded-[2.25rem] sm:bg-[#6C7F8E] sm:p-3 sm:shadow-[var(--shadow)]"
+            className="fixed inset-0 z-30 flex items-center justify-center bg-[#14233A] text-[#F8E6D6] sm:relative sm:inset-auto sm:z-auto sm:min-h-[420px] sm:overflow-hidden sm:rounded-[24px]"
             onClick={(e) => { if (!(e.target as HTMLElement).closest('button, a')) setSheetOpen(false) }}
           >
             {/* Sized to the camera's proportions: the whole screen on a phone, never taller than most of the window elsewhere. */}
             <div
-              className="relative max-w-full overflow-hidden bg-ink w-[min(100vw,calc(100svh*var(--r)))] sm:w-[min(100%,calc(70svh*var(--r)))] sm:rounded-[1.6rem]"
+              className="relative max-w-full overflow-hidden bg-[#14233A] w-[min(100vw,calc(100svh*var(--r)))] sm:w-[min(100%,calc(70svh*var(--r)))]"
               style={{ aspectRatio: `${frame.w} / ${frame.h}`, ['--r' as string]: frame.w / frame.h }}
             >
               {/* The front camera is mirrored like a dance-studio mirror — dancers expect this. */}
@@ -699,8 +714,8 @@ export default function LiveClient() {
                 className="pointer-events-none absolute inset-0 h-full w-full"
               />
               {(noDancer || legsOut) && (
-                <div className="absolute inset-x-0 bottom-24 flex justify-center sm:bottom-20">
-                  <span className="frost chip px-4 py-2 text-sm font-semibold">
+                <div className="absolute inset-x-0 top-[calc(var(--safe-top)+64px)] flex justify-center sm:top-16">
+                  <span className="chip bg-[#14233A]/85 px-4 py-2 text-sm font-semibold text-[#F8E6D6]">
                     {noDancer ? <>Step back. I can&rsquo;t see you</> : <>Step back. I can&rsquo;t see your feet</>}
                   </span>
                 </div>
@@ -736,36 +751,38 @@ export default function LiveClient() {
               </button>
             </div>
 
-            {/* The newest cue, over the video for a few seconds. The list announces it to screen readers. */}
+            {/* The newest cue, over the video for a few seconds (the panel beside the camera shows it on a
+                computer). The list announces it to screen readers. */}
             {cues[0] && (
-              <div key={cues[0].index} className="animate-flash absolute inset-x-3.5 top-[calc(var(--safe-top)+62px)] z-[2] flex justify-center sm:top-[68px]" aria-hidden>
-                <div className="frost max-w-[34rem] rounded-[22px] px-5 py-3 text-center">
-                  <p className="text-xs font-medium text-muted">
-                    #{cues[0].index} · {MOVE_LABEL[cues[0].move]}{MOVE_VERB[cues[0].move]}
-                  </p>
-                  <p className="font-semibold leading-snug">{headline(cues[0].feedback)}</p>
+              <div key={cues[0].index} className="animate-flash absolute inset-x-3 bottom-[calc(var(--safe-bottom)+124px)] z-[2] flex justify-center min-[901px]:hidden" aria-hidden>
+                <div className="w-full max-w-[34rem] rounded-2xl bg-[#FBF3EA] p-4 text-ink shadow-[0_10px_30px_-12px_rgb(0_0_0/0.5)]">
+                  <div className="flex items-center gap-2.5">
+                    <MoveIcon move={cues[0].move} family={MOVE_FAMILY[cues[0].move]} size={30} />
+                    <span className="min-w-0 flex-1 truncate font-semibold">{MOVE_LABEL[cues[0].move]}{MOVE_VERB[cues[0].move]}</span>
+                    {scoreOf(cues[0].feedback) !== null && <span className="text-[1.05rem] font-extrabold tabular-nums">{scoreOf(cues[0].feedback)}</span>}
+                  </div>
+                  <p className="mt-2 text-[0.95rem] leading-snug">{headline(cues[0].feedback)}</p>
                 </div>
               </div>
             )}
 
             {/* The controls, on the video: switch camera, and stop. */}
-            <div className="frost absolute bottom-[calc(var(--safe-bottom)+16px)] left-1/2 z-[2] flex -translate-x-1/2 items-center gap-2 rounded-full p-[7px] sm:bottom-5">
-              {canFlip && (
+            <div className="absolute bottom-[calc(var(--safe-bottom)+20px)] left-1/2 z-[2] flex -translate-x-1/2 items-center gap-6 sm:bottom-5">
+              {canFlip ? (
                 <button
                   onClick={flipCamera}
                   disabled={flipping}
-                  className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-ink/[0.08] disabled:opacity-45"
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#14233A]/60 text-[#F8E6D6] disabled:opacity-45"
                   aria-label={facing === 'user' ? 'Use the back camera' : 'Use the front camera'}
                   title={facing === 'user' ? 'Use the back camera' : 'Use the front camera'}
                 >
                   <Icon name="flip" size={20} />
                 </button>
-              )}
-              <button onClick={finishSession} className="btn btn-dark">
-                <span className="hidden min-[400px]:inline">Stop and see results</span>
-                <span className="min-[400px]:hidden">Stop</span>
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#D9485E]" aria-hidden />
+              ) : <span className="w-11" aria-hidden />}
+              <button onClick={finishSession} className="shutter bg-[#14233A]/40" aria-label="Stop and see results" title="Stop and see results">
+                <span className="shutter-in shutter-stop"><i className="h-7 w-7 rounded-[7px] bg-[#D48D91]" /></span>
               </button>
+              <span className="w-11" aria-hidden />
             </div>
           </div>
 
@@ -775,31 +792,24 @@ export default function LiveClient() {
           <aside
             id="live-feed"
             aria-label="This session"
-            className={`band fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-[35] flex max-h-[64vh] flex-col overflow-hidden rounded-[2.25rem] shadow-[var(--shadow-lift)] transition-transform duration-500 ease-[var(--ease)] sm:static sm:max-h-none sm:translate-y-0 sm:shadow-[var(--shadow)] min-[901px]:max-h-[calc(70svh+24px)] min-[901px]:[contain:size] ${
+            className={`band fixed inset-x-2 bottom-[calc(var(--safe-bottom)+8px)] z-[35] flex max-h-[64vh] flex-col overflow-hidden rounded-[24px] shadow-[var(--shadow-lift)] transition-transform duration-500 ease-[var(--ease)] sm:static sm:max-h-none sm:translate-y-0 sm:shadow-[var(--shadow)] min-[901px]:max-h-[calc(70svh+24px)] min-[901px]:[contain:size] ${
               sheetOpen ? 'translate-y-0' : 'translate-y-[calc(100%+60px)]'
             }`}
           >
-            <div className="flex items-end justify-between gap-3 px-[22px] pb-[18px] pt-5">
-              <div>
-                <p className="eyebrow mb-1.5 text-ink">This session</p>
-                <h2 className="font-display text-[1.9rem] leading-none">
-                  {totalMoves} <small className="text-base">{totalMoves === 1 ? 'move' : 'moves'}</small>
-                </h2>
-              </div>
-              <Mascot width={64} className="mb-[-24px] shrink-0" />
+            <div className="flex items-baseline justify-between gap-3 px-5 pb-3 pt-5">
+              <h2 className="font-display text-[1.5rem]">This session</h2>
+              <span className="text-[0.9rem] font-semibold tabular-nums">{totalMoves} {totalMoves === 1 ? 'move' : 'moves'}</span>
             </div>
-            <div className="relative z-[1] flex min-h-0 flex-1 flex-col rounded-t-[26px] bg-surface px-[18px] pb-3.5 pt-1.5">
-              <ol className="min-h-[120px] flex-1 overflow-auto" aria-live="polite" aria-label="Feedback, newest first">
-                {cues.length === 0 ? (
-                  <li className="py-[18px] text-[0.92rem] text-muted">I&rsquo;ll list your moves here as you dance.</li>
-                ) : (
-                  cues.map((cue, i) => <LiveCueCard key={cue.index} cue={cue} latest={i === 0} />)
-                )}
-              </ol>
-              <p className="flex items-center gap-2.5 border-t border-line pt-3 text-[0.84rem] text-muted">
-                Keep your whole body in frame, and keep filming for at least 1 second after your last move.
-              </p>
-            </div>
+            <ol className="min-h-[120px] flex-1 space-y-2 overflow-auto px-5 pb-2" aria-live="polite" aria-label="Feedback, newest first">
+              {cues.length === 0 ? (
+                <li className="py-2 text-[0.93rem]">I&rsquo;ll list your moves here as you dance.</li>
+              ) : (
+                cues.map((cue, i) => <LiveCueCard key={cue.index} cue={cue} latest={i === 0} />)
+              )}
+            </ol>
+            <p className="px-5 pb-4 pt-2 text-[0.84rem]">
+              Keep your whole body in frame, and keep filming for at least 1 second after your last move.
+            </p>
           </aside>
         </div>
 
@@ -888,36 +898,36 @@ export default function LiveClient() {
 
 function Disclaimer() {
   return (
-    <p className="text-xs text-muted">
+    <p className="mt-4 px-1 text-xs text-muted">
       Feedback is approximate and depends on lighting and camera angle. NoLeftFeet is a practice aid, not a
       medical or safety guide. NoLeftFeet is not liable for any injuries.
     </p>
   )
 }
 
-/** One rep's feedback in the Live list: the move, its number and detail, the cue, and the score when it is praise. */
+/** One rep in the Live list: the move and its score; the newest also shows what I said in full. */
 function LiveCueCard({ cue, latest }: { cue: LiveCue; latest: boolean }) {
+  const score = scoreOf(cue.feedback)
   return (
-    <li className="flex items-start gap-3 border-b border-line py-3.5 last:border-b-0">
-      <MoveIcon move={cue.move} family={MOVE_FAMILY[cue.move]} size={36} />
-      <div className="min-w-0 flex-1 space-y-1">
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-[1.05rem] font-medium">
-            {MOVE_LABEL[cue.move]}
-            {MOVE_VERB[cue.move]}
-          </span>
-          <span className="text-xs text-muted">#{cue.index} · {cue.detail}</span>
-          {latest && <span className="band rounded-full px-2 py-0.5 text-[0.7rem] font-semibold">Latest</span>}
-        </p>
-        <Feedback fb={cue.feedback} drill={false} />
-      </div>
-      {cue.feedback.kind === 'praise' && (
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold tabular-nums text-[#F8E6D6]" aria-label={`Score ${cue.feedback.score}`}>
-          {cue.feedback.score}
+    <li className={`${latest ? 'cue-in' : ''} rounded-2xl bg-[#FBF3EA] p-3`}>
+      <div className="flex items-center gap-2.5">
+        <MoveIcon move={cue.move} family={MOVE_FAMILY[cue.move]} size={28} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-semibold">{MOVE_LABEL[cue.move]}{MOVE_VERB[cue.move]}</span>
+          <span className="block truncate text-[0.78rem] text-muted">#{cue.index} · {cue.detail}</span>
         </span>
-      )}
+        {score !== null && <span className="font-extrabold tabular-nums" aria-label={`Score ${score}`}>{score}</span>}
+      </div>
+      {latest
+        ? <div className="mt-2 text-[0.92rem]"><Feedback fb={cue.feedback} drill={false} /></div>
+        : <p className="mt-1.5 text-[0.88rem] leading-snug">{headline(cue.feedback)}</p>}
     </li>
   )
+}
+
+/** The score shown with a rep: a correction's or a praise's. */
+function scoreOf(fb: RepFeedback): number | null {
+  return fb.kind === 'correction' || fb.kind === 'praise' ? fb.score : null
 }
 
 /** The one line of a rep's feedback that fits over the video on a phone. */

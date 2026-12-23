@@ -334,7 +334,7 @@ export default function SkeletonVideo({
       onPointerMove={(e) => { if (e.pointerType === 'mouse') wake() }}
       onMouseLeave={() => { if (playing && !isFull) setControls(false) }}
       className={`overflow-hidden outline-none ${full === 'window' ? 'fixed inset-0 z-[100]' : 'relative'} ${
-        isFull ? 'flex h-full w-full items-center justify-center bg-black' : 'rounded-[1.25rem] bg-ink'
+        isFull ? 'flex h-full w-full items-center justify-center bg-black' : 'rounded-[inherit] bg-[#14233A]'
       }`}
       style={isFull ? { cursor: controls ? 'auto' : 'none' } : undefined}
     >

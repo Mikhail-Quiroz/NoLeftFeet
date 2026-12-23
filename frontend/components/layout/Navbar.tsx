@@ -2,13 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { LOCAL_MODE, LOCAL_TOKEN } from '@/lib/local-mode'
 import { deleteAccount } from '@/lib/sessions'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon, { type IconName } from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
+import Sheet, { SheetItem } from '@/components/ui/Sheet'
 
 interface NavbarProps {
   email?: string | null
@@ -30,22 +31,6 @@ export default function Navbar({ email }: NavbarProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const close = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false)
-    }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false) }
-    document.addEventListener('mousedown', close)
-    document.addEventListener('keydown', esc)
-    return () => {
-      document.removeEventListener('mousedown', close)
-      document.removeEventListener('keydown', esc)
-    }
-  }, [menuOpen])
-
   const handleSignOut = async () => {
     if (!LOCAL_MODE) {
       const supabase = createClient()
@@ -96,16 +81,25 @@ export default function Navbar({ email }: NavbarProps) {
           }}
         />
       )}
-      {/* A cream pill along the top: Pip and the name, the tabs (computer), the account. */}
-      <header className="app-top sticky top-0 z-40 px-3 pb-2.5 pt-[max(0.875rem,var(--safe-top))] sm:px-6">
-        <nav className="card mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full py-1.5 pl-4 pr-1.5">
-          <Link href={email ? '/analyze' : '/'} className="group flex items-center gap-2" aria-label="NoLeftFeet home">
-            <Mascot width={34} className="transition-transform group-hover:-translate-y-0.5" />
-            <span className="font-display text-[1.15rem] font-medium">NoLeftFeet</span>
+      {menuOpen && email && (
+        <Sheet title={email} quietTitle onClose={() => setMenuOpen(false)}>
+          <div className="mt-3 space-y-1">
+            <SheetItem icon="info" label="Privacy policy" href="/privacy" onClick={() => setMenuOpen(false)} />
+            <SheetItem icon="logout" label="Sign out" onClick={handleSignOut} />
+            <SheetItem icon="trash" label="Delete account" danger onClick={() => { setMenuOpen(false); setConfirmDelete(true) }} />
+          </div>
+        </Sheet>
+      )}
+      {/* On the water: Pip and the name, the tabs on a dark backing (computer), the account. */}
+      <header className="app-top relative z-40 pt-[max(0.75rem,var(--safe-top))]">
+        <nav className="mx-auto flex h-[64px] max-w-[1180px] items-center justify-between gap-3 px-4 sm:h-[84px] sm:px-6" aria-label="Main">
+          <Link href={email ? '/analyze' : '/'} className="group flex items-center gap-2 sm:gap-2.5" aria-label="NoLeftFeet home">
+            <Mascot width={34} className="h-auto w-[30px] transition-transform group-hover:-translate-y-0.5 sm:w-[34px]" />
+            <span className="font-display text-[1.15rem] sm:text-[1.3rem]">NoLeftFeet</span>
           </Link>
 
           {email && (
-            <div className="hidden items-center gap-1 rounded-full bg-ink/[0.07] p-1 sm:flex">
+            <div className="hidden gap-1 rounded-full bg-[rgb(4_12_24/0.38)] p-1 ring-1 ring-inset ring-[rgb(255_255_255/0.1)] sm:flex">
               {LINKS.map((l) => {
                 const active = l.match(pathname)
                 return (
@@ -113,11 +107,10 @@ export default function Navbar({ email }: NavbarProps) {
                     key={l.href}
                     href={l.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-[38px] items-center gap-2 rounded-full px-4 text-[0.92rem] font-medium transition-[background-color,color,box-shadow] duration-300 ${
-                      active ? 'bg-[#FBF3EA] text-ink shadow-[0_1px_2px_rgb(28_47_77/0.1),0_4px_12px_-4px_rgb(28_47_77/0.25)]' : 'text-muted hover:text-ink'
+                    className={`rounded-full px-5 py-2 text-[0.95rem] font-semibold transition-colors duration-300 ${
+                      active ? 'bg-[#F3EFE4] text-ink' : 'text-[#F3EFE4] hover:bg-[rgb(255_255_255/0.08)]'
                     }`}
                   >
-                    <Icon name={l.icon} size={18} />
                     {l.label}
                   </Link>
                 )
@@ -126,58 +119,25 @@ export default function Navbar({ email }: NavbarProps) {
           )}
 
           {email ? (
-            <div ref={menuRef} className="relative">
-              <button
-                onClick={() => setMenuOpen((o) => !o)}
-                className="band flex h-10 w-10 items-center justify-center rounded-full text-[0.95rem] font-semibold text-ink transition hover:brightness-95"
-                aria-label="Account"
-                aria-expanded={menuOpen}
-              >
-                {initial}
-              </button>
-              {menuOpen && (
-                <div className="card absolute right-0 z-50 mt-2 w-60 rounded-[1.25rem] p-2">
-                  <p className="truncate px-3 py-2 text-xs text-muted">{email}</p>
-                  <Link
-                    href="/privacy"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-ink/[0.07]"
-                  >
-                    <Icon name="info" size={18} />
-                    Privacy policy
-                  </Link>
-                  <button
-                    onClick={handleSignOut}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-ink/[0.07]"
-                  >
-                    <Icon name="logout" size={18} />
-                    Sign out
-                  </button>
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setConfirmDelete(true)
-                    }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-berry transition-colors hover:bg-blush"
-                  >
-                    <Icon name="trash" size={18} />
-                    Delete account
-                  </button>
-                </div>
-              )}
-            </div>
+            <button
+              onClick={() => setMenuOpen(true)}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3EFE4] text-[0.95rem] font-semibold text-ink transition hover:bg-white"
+              aria-label="Account"
+              aria-haspopup="dialog"
+            >
+              {initial}
+            </button>
           ) : (
-            <Link href="/auth" className="btn btn-dark btn-sm">Log in</Link>
+            <Link href="/auth" className="btn btn-sea btn-sm">Log in</Link>
           )}
         </nav>
       </header>
 
-      {/* Phone: the tabs move to a floating pill at the bottom; the tab you are on grows into an ink pill
-          with its name. It stays mounted across pages, so the change of tab animates. */}
+      {/* Phone: the tabs along the bottom, on a dark bar over the seabed. */}
       {email && (
         <nav
-          className="app-bar card fixed bottom-[calc(0.875rem+var(--safe-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full p-1.5 shadow-[var(--shadow-lift)] sm:hidden"
-          aria-label="Main"
+          className="app-bar fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[rgb(248_230_214/0.12)] bg-[rgb(15_26_43/0.92)] px-[18px] pb-[max(0.5rem,var(--safe-bottom))] pt-2 backdrop-blur-[14px] sm:hidden"
+          aria-label="Tabs"
         >
           {LINKS.map((l) => {
             const active = l.match(pathname)
@@ -186,19 +146,11 @@ export default function Navbar({ email }: NavbarProps) {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? 'page' : undefined}
-                aria-label={l.label}
-                className={`flex h-12 min-w-[54px] items-center justify-center rounded-full px-4 transition-[background-color,color] duration-300 ${
-                  active ? 'bg-ink text-[#F8E6D6]' : 'text-muted active:bg-ink/[0.07]'
-                }`}
+                className="flex min-h-[52px] flex-col items-center justify-center gap-1"
+                style={{ color: active ? '#F8E6D6' : 'rgb(248 230 214 / 0.72)' }}
               >
-                <Icon name={l.icon} size={20} strokeWidth={active ? 2.2 : 2} className="shrink-0" />
-                <span
-                  className={`overflow-hidden whitespace-nowrap text-[0.92rem] font-semibold transition-[max-width,opacity,margin] duration-500 ${
-                    active ? 'ml-2 max-w-24 opacity-100' : 'ml-0 max-w-0 opacity-0'
-                  }`}
-                >
-                  {l.label}
-                </span>
+                <Icon name={l.icon} size={23} strokeWidth={active ? 2.4 : 1.9} />
+                <span className={`text-[0.72rem] ${active ? 'font-bold' : 'font-medium'}`}>{l.label}</span>
               </Link>
             )
           })}

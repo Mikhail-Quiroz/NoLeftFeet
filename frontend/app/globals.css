@@ -287,7 +287,8 @@ body {
 /* On a phone, a full-screen camera (Live while dancing, data-fullscreen) has the whole screen: no header, no tab bar. */
 @media (max-width: 639px) {
   body:has([data-fullscreen]) .app-top,
-  body:has([data-fullscreen]) .app-bar { display: none; }
+  body:has([data-fullscreen]) .app-bar,
+  body:has([data-fullscreen]) .ocean-floor { display: none; }
 }
 
 /* A note drawn on the results video (components/results/NoteLayer.tsx): its lines draw themselves in. */
@@ -297,3 +298,93 @@ body {
 .note-fade { animation: note-fade 0.3s ease-out both; }
 .note-late { animation-delay: 0.35s; }
 @media (prefers-reduced-motion: reduce) { .note-draw, .note-fade { animation: none; } }
+
+/*
+ * The ocean (the user's pick on /preview, live since 2026-12-23: "Soft on teal"). Green-blue water from the
+ * top of the page down, soft beams of light from the top right that sway slowly, and the seabed at the end of
+ * each page (components/ui/Ocean.tsx). Cream text on the water; cards stay cream with ink text, and the pink
+ * band stays on the ONE tile that matters most on a screen. The front page keeps the vintage sky (FrontPage).
+ * Contrast is checked on screenshots, not only on the colors: under the light, small text sits on a dark
+ * see-through backing (.sea-shade) or in cream (muted text measured 4.1:1 under the beams).
+ */
+:root {
+  --sea-top: #0E6574;
+  --sea-mid: #0D4F62;
+  --sea-deep: #11364D;
+  --sea-text: #F3EFE4;
+  --sea-muted: #D3E2E8;
+  --font-sea-head: var(--font-nf-sea), Georgia, "Times New Roman", serif;
+}
+html {
+  background: linear-gradient(180deg, var(--sea-top) 0px, var(--sea-mid) 700px, var(--sea-deep) 1400px) 0 0 / 100% 1400px no-repeat, var(--sea-deep);
+}
+/* On the water, muted text is a pale blue; on every cream surface it is the old slate again. */
+body { color: var(--sea-text); --color-muted: var(--sea-muted); }
+.card, .band, .shell, .sun-tile, .frost, .glass, .sheet, .field, .btn-quiet, .btn-outline, .cream, [data-cream] {
+  --color-muted: #4A5A72;
+}
+/* The front page: its vintage sky. */
+html:has([data-front]) { background: #A9BFCC; }
+html:has([data-front]) body { color: var(--color-ink); }
+
+@layer components {
+  /* Every cream surface keeps its ink text on the water. */
+  .card, .band, .cream { color: var(--color-ink); }
+  .sea-muted { color: var(--sea-muted); }
+  /* A see-through tile on the water: glass, or a darker shade that dims the light behind its words. */
+  .sea-glass { background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); color: var(--sea-text); }
+  .sea-shade { background: rgb(4 12 24 / 0.32); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); color: var(--sea-text); }
+  /* The pale "sun" tile: a score, an average. */
+  .sun-tile { background: #EFE6C4; color: var(--color-ink); }
+  /* A cream tile for notes and lists (the preview's #FBF3EA). */
+  .shell { background: #FBF3EA; color: var(--color-ink); }
+  /* "Ready to dance?": a warm old-print serif, one weight, no italic (the user: Playfair with an italic word
+     "felt AI"). */
+  .sea-head { font-family: var(--font-sea-head); font-weight: 400; letter-spacing: -0.01em; }
+  /* Buttons on the water. */
+  .btn-sea { background: var(--sea-text); color: var(--color-ink); }
+  .btn-sea:hover:not(:disabled) { background: #fff; }
+  .btn-sea-quiet { background: rgb(255 255 255 / 0.1); color: var(--sea-text); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); }
+  .btn-sea-quiet:hover:not(:disabled) { background: rgb(255 255 255 / 0.16); }
+  /* A two-way switch on the water ("Latest | Top scores"). */
+  .sea-switch { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.1); }
+  .sea-switch > * { border-radius: 999px; padding: 0.4rem 1rem; font-size: 0.86rem; font-weight: 600; }
+  .sea-switch > [aria-pressed="true"] { background: var(--sea-text); color: var(--color-ink); }
+}
+
+/* The light beams sway slowly; a screen fades in. */
+.sea-sway { transform-box: view-box; animation: sea-sway 14s ease-in-out infinite alternate; }
+@keyframes sea-sway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.sea-in { animation: sea-in 0.4s var(--ease); }
+@keyframes sea-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.cue-in { animation: cue-in 0.45s var(--ease); }
+@keyframes cue-in { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sea-sway, .sea-in, .cue-in { animation: none; } }
+
+/* Live's shutter button. */
+.shutter { display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; border: 4px solid #F8E6D6; }
+.shutter-in { display: flex; align-items: center; justify-content: center; width: 66px; height: 66px; border-radius: 50%; background: #F8E6D6; color: #1C2F4D; font-size: 15px; font-weight: 700; transition: transform 0.2s var(--ease); }
+.shutter:hover .shutter-in { transform: scale(0.94); }
+.shutter-in.shutter-stop { background: transparent; }
+.shutter:disabled { opacity: 0.5; }
+
+/* A sheet from the bottom on a phone, a dialog in the middle on a computer. */
+.sheet-layer { position: fixed; inset: 0; z-index: 60; }
+.sheet-backdrop { position: absolute; inset: 0; border: 0; background: rgb(15 26 43 / 0.5); cursor: pointer; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; overflow-y: auto;
+  padding: 12px 22px calc(28px + var(--safe-bottom)); border-radius: 28px 28px 0 0;
+  background: #FBF3EA; color: var(--color-ink); box-shadow: 0 -20px 40px -20px rgb(0 0 0 / 0.4);
+  animation: sheet-up 0.35s var(--ease);
+}
+@media (min-width: 640px) {
+  .sheet {
+    left: 50%; top: 50%; right: auto; bottom: auto; width: min(520px, calc(100vw - 32px)); max-height: 84vh;
+    padding: 22px 28px 28px; border-radius: 28px; transform: translate(-50%, -50%); animation: sheet-pop 0.3s var(--ease);
+  }
+  .sheet-grab { display: none; }
+}
+.sheet-grab { display: block; width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: rgb(28 47 77 / 0.2); }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-pop { from { transform: translate(-50%, -46%); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }

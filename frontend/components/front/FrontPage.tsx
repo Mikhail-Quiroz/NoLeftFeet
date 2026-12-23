@@ -160,7 +160,7 @@ export default function FrontPage() {
   }
 
   return (
-    <div ref={pageRef} className={s.page}>
+    <div ref={pageRef} className={s.page} data-front>
       <header ref={topRef} className={s.top}>
         <Link className={s.brand} href="/" aria-label="NoLeftFeet, top of page"><Mascot width={38} />NoLeftFeet</Link>
         <Link className={`${s.btn} ${s.btnInk}`} href="/auth">Log in</Link>

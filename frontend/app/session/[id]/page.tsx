@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { deleteSession, displayTitle, formatDate, getSession, renameSession, useAuthToken, type SessionDetail } from '@/lib/sessions'
-import { normalizeReport, type SessionReport } from '@/lib/upload/report'
+import { formatTime, normalizeReport, type SessionReport } from '@/lib/upload/report'
 import { trackFromGzip, type PoseTrack } from '@/lib/upload/poseTrack'
 import Results from '@/components/results/Results'
-import { ConfirmModal } from '@/components/sessions/SessionCards'
+import { ConfirmModal, RenameModal } from '@/components/sessions/SessionCards'
+import Sheet, { SheetItem } from '@/components/ui/Sheet'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
 
@@ -22,9 +24,8 @@ export default function SessionPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const [menu, setMenu] = useState(false)
   const [editing, setEditing] = useState(false)
-  const [titleDraft, setTitleDraft] = useState('')
-  const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
@@ -44,7 +45,6 @@ export default function SessionPage() {
           return
         }
         setSession(s)
-        setTitleDraft(displayTitle(s.title))
         setReport(normalizeReport(s.report))
         // The skeleton is a nicety: a session without its pose track still plays.
         if (s.pose_url) {
@@ -59,14 +59,10 @@ export default function SessionPage() {
     return () => { live = false }
   }, [ready, token, sessionId])
 
-  async function handleRename() {
-    if (!token || !session || !titleDraft.trim() || saving) return
-    setSaving(true)
-    if (await renameSession(token, session.id, titleDraft.trim())) {
-      setSession((s) => (s ? { ...s, title: titleDraft.trim() } : s))
-      setEditing(false)
-    }
-    setSaving(false)
+  async function handleRename(title: string) {
+    setEditing(false)
+    if (!token || !session || !title) return
+    if (await renameSession(token, session.id, title)) setSession((s) => (s ? { ...s, title } : s))
   }
 
   async function handleDelete() {
@@ -81,8 +77,8 @@ export default function SessionPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-16 text-muted sm:px-6">
-        <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink border-t-transparent" />
+      <div className="mx-auto flex max-w-[1180px] items-center gap-3 px-4 py-16 sm:px-6">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#F3EFE4] border-t-transparent" />
         Loading session…
       </div>
     )
@@ -93,7 +89,7 @@ export default function SessionPage() {
       <div className="mx-auto max-w-xl space-y-6 px-4 py-16 sm:px-6">
         <div className="card flex flex-col items-center gap-4 p-8 text-center">
           <Mascot color="blush" width={110} look={1} mood="oops" />
-          <p className="font-display text-2xl font-extrabold">{error ?? 'Something went wrong'}</p>
+          <p className="font-display text-2xl">{error ?? 'Something went wrong'}</p>
           <button onClick={() => router.push('/diary')} className="btn btn-dark">
             <Icon name="arrowLeft" size={18} /> Back to sessions
           </button>
@@ -102,8 +98,10 @@ export default function SessionPage() {
     )
   }
 
+  const title = displayTitle(session.title)
+  const length = report ? formatTime(report.source === 'live' && report.session_s ? report.session_s : report.duration_s) : null
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="sea-in mx-auto w-full max-w-[1180px] px-4 pt-2 sm:px-6">
       {confirmDelete && (
         <ConfirmModal
           title="Delete session?"
@@ -114,51 +112,36 @@ export default function SessionPage() {
           onCancel={() => setConfirmDelete(false)}
         />
       )}
-
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <button onClick={() => router.push('/diary')} className="icon-btn mt-1 shrink-0" aria-label="Back to sessions">
-            <Icon name="arrowLeft" size={20} />
-          </button>
-          <div className="min-w-0 flex-1">
-            {editing ? (
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  autoFocus
-                  value={titleDraft}
-                  onChange={(e) => setTitleDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleRename()
-                    if (e.key === 'Escape') { setEditing(false); setTitleDraft(displayTitle(session.title)) }
-                  }}
-                  className="field max-w-md bg-surface font-display text-xl font-extrabold"
-                  aria-label="Session name"
-                />
-                <button onClick={handleRename} disabled={saving || !titleDraft.trim()} className="btn btn-sun btn-sm">
-                  {saving ? 'Saving…' : 'Save'}
-                </button>
-                <button onClick={() => { setEditing(false); setTitleDraft(displayTitle(session.title)) }} className="btn btn-quiet btn-sm">
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <button onClick={() => setEditing(true)} className="group flex items-center gap-2 text-left" title="Rename">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">{displayTitle(session.title)}</h1>
-                <Icon name="pencil" size={18} className="shrink-0 text-muted opacity-0 transition-opacity group-hover:opacity-100" />
-              </button>
-            )}
-            <p className="mt-1 text-muted">
-              {formatDate(session.created_at, true)}
-            </p>
+      {editing && <RenameModal initial={title} onCancel={() => setEditing(false)} onSave={handleRename} />}
+      {menu && (
+        <Sheet title={title} onClose={() => setMenu(false)}>
+          <div className="mt-3 space-y-1">
+            <SheetItem icon="pencil" label="Rename" onClick={() => { setMenu(false); setEditing(true) }} />
+            <SheetItem icon="trash" label="Delete session" danger onClick={() => { setMenu(false); setConfirmDelete(true) }} />
           </div>
-        </div>
-        <button onClick={() => setConfirmDelete(true)} className="btn btn-quiet btn-sm shrink-0 text-berry" aria-label="Delete session">
-          <Icon name="trash" size={16} /> <span className="hidden sm:inline">Delete</span>
-        </button>
-      </div>
+        </Sheet>
+      )}
 
       {report ? (
-        <Results report={report} videoSrc={session.video_url} track={track} />
+        <Results
+          report={report}
+          videoSrc={session.video_url}
+          track={track}
+          head={
+            <>
+              <Link href="/diary" className="inline-flex items-center gap-1.5 text-[0.92rem] font-semibold hover:underline"><Icon name="arrowLeft" size={16} />Sessions</Link>
+              <h1 className="mt-1 truncate font-display text-[2.2rem] leading-tight sm:text-[2.4rem]">{title}</h1>
+            </>
+          }
+          side={
+            <div className="flex min-w-0 items-center gap-1">
+              <p className="truncate text-[0.95rem] font-medium">{formatDate(session.created_at, true)}{length && ` · ${length}`}</p>
+              <button onClick={() => setMenu(true)} aria-label="Rename or delete" aria-haspopup="dialog" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hover:bg-[rgb(255_255_255/0.1)]">
+                <Icon name="more" size={20} />
+              </button>
+            </div>
+          }
+        />
       ) : (
         <p className="card p-5 text-muted">This session has no report.</p>
       )}

@@ -19,8 +19,8 @@ import { useWakeLock } from '@/lib/useWakeLock'
 import Results from '@/components/results/Results'
 import { drawPoseOver } from '@/components/results/SkeletonVideo'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
-import { CoachedMoves, LiveTile, Tips, useToday } from './HomeParts'
+import Sheet from '@/components/ui/Sheet'
+import { CoachedMoves, LiveTile, MovesTile, SampleClip, Tips, useToday } from './HomeParts'
 
 type Stage = 'idle' | 'analyzing' | 'done' | 'error'
 type SaveState =
@@ -59,6 +59,7 @@ export default function AnalyzeClient() {
   const [report, setReport] = useState<SessionReport | null>(null)
   const [track, setTrack] = useState<PoseTrack | null>(null)
   const [save, setSave] = useState<SaveState>({ kind: 'idle' })
+  const [sheet, setSheet] = useState<null | 'tips' | 'moves'>(null)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const today = useToday()
@@ -83,6 +84,7 @@ export default function AnalyzeClient() {
   useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl) }, [videoUrl])
 
   function pickFile(f: File | null) {
+    setSheet(null)
     setFileError(null)
     if (!f) {
       setFile(null)
@@ -238,81 +240,103 @@ export default function AnalyzeClient() {
   // ── Results ─────────────────────────────────────────────────────────────────────────────
   if (stage === 'done' && report) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="min-w-0">
-            <p className="eyebrow">Results</p>
-            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
-              Your <span className="text-rose-deep">coaching</span>
-            </h1>
-            {file && <p className="mt-1 truncate text-muted">{file.name}</p>}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <SaveStatus save={save} onRetry={() => token && file && doSave(token, file, report)} />
-            <button onClick={reset} className="btn btn-dark btn-sm">
-              <Icon name="upload" size={16} /> Analyze another
-            </button>
-          </div>
-        </div>
-        <Results report={report} videoSrc={videoUrl} track={track} />
+      <div className="sea-in mx-auto w-full max-w-[1180px] px-4 pt-2 sm:px-6">
+        <Results
+          report={report}
+          videoSrc={videoUrl}
+          track={track}
+          head={
+            <>
+              <p className="text-[0.92rem] font-semibold">Results</p>
+              <h1 className="mt-1 truncate font-display text-[2.2rem] leading-tight sm:text-[2.4rem]">Your coaching</h1>
+            </>
+          }
+          side={
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <SaveStatus save={save} onRetry={() => token && file && doSave(token, file, report)} />
+              <button onClick={reset} className="btn btn-sea btn-sm">
+                <Icon name="upload" size={16} /> Analyze another
+              </button>
+            </div>
+          }
+        />
       </div>
     )
   }
 
-  // ── Analysing ───────────────────────────────────────────────────────────────────────────
+  // ── Analyzing ───────────────────────────────────────────────────────────────────────────
   if (stage === 'analyzing') {
     const pct = Math.round((progress?.fraction ?? 0) * 100)
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <div className="card space-y-5 p-4 sm:p-6">
-          <div className="flex items-end justify-between gap-4 px-1">
-            <div>
-              <p className="eyebrow">{progress ? 'Analyzing' : 'Getting ready'}</p>
-              <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Analyzing your dancing.</h1>
-            </div>
-            <p className="text-4xl font-extrabold">{pct}%</p>
+      <div className="sea-in mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
+        <div className="flex items-end justify-between gap-4 px-1">
+          <div>
+            <p className="text-[0.92rem] font-semibold">{progress ? 'Analyzing' : 'Getting ready'}</p>
+            <h1 className="mt-1 font-display text-[2rem] leading-tight sm:text-[2.6rem]">Analyzing your dancing.</h1>
           </div>
-          <div
-            className="h-3 overflow-hidden rounded-full bg-sunken"
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label="Analysis progress"
-          >
-            <div className="h-full rounded-full bg-sun transition-[width] duration-200" style={{ width: `${pct}%` }} />
-          </div>
-          <p className="px-1 text-sm text-muted">
-            {progress
-              ? `${progress.mediaS.toFixed(1)} s of ${progress.durationS.toFixed(1)} s · ${progress.moves} move${progress.moves === 1 ? '' : 's'} found so far`
-              : 'Loading the pose tracker.'}
+          <p className="font-display text-[2.6rem] leading-none tabular-nums">{pct}%</p>
+        </div>
+        <div
+          className="mt-4 h-3 overflow-hidden rounded-full bg-[rgb(255_255_255/0.12)]"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Analysis progress"
+        >
+          <div className="h-full rounded-full bg-[#F3EFE4] transition-[width] duration-200" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="mt-2 px-1 text-sm text-muted">
+          {progress
+            ? `${progress.mediaS.toFixed(1)} s of ${progress.durationS.toFixed(1)} s · ${progress.moves} move${progress.moves === 1 ? '' : 's'} found so far`
+            : 'Loading the pose tracker.'}
+        </p>
+        <div className="relative mt-4 overflow-hidden rounded-[24px] bg-[#14233A]">
+          <video ref={videoRef} muted playsInline className="block max-h-[60vh] w-full" />
+          <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
+        </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 px-1">
+          <p className="flex items-center gap-2 text-sm">
+            <Icon name="info" size={16} className="shrink-0" />
+            Don’t close this tab till the analysis finishes.
           </p>
-          <div className="relative overflow-hidden rounded-[1.25rem] bg-ink">
-            <video ref={videoRef} muted playsInline className="block max-h-[60vh] w-full" />
-            <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <p className="flex items-center gap-2 text-sm text-muted">
-              <Icon name="info" size={16} className="shrink-0" />
-              Don’t close this tab till the analysis finishes.
-            </p>
-            <button onClick={() => abortRef.current?.abort()} className="btn btn-quiet btn-sm">Cancel</button>
-          </div>
+          <button onClick={() => abortRef.current?.abort()} className="btn btn-sea-quiet btn-sm">Cancel</button>
         </div>
       </div>
     )
   }
 
-  // ── Home: the two ways in, side by side and the same size, then what the coach knows ─────
+  // ── Home: the big tile to upload, Dance live and the moves I coach ───────────────────────
   return (
-    <div className="mx-auto w-full max-w-5xl animate-enter px-3.5 pt-2 sm:px-6">
-      <div className="mx-1.5 mb-6 mt-3.5">
-        <p className="eyebrow mb-2 min-h-6">{today ? `${today.greeting} · ${today.date}` : ''}</p>
-        <h1 className="font-display text-[clamp(2.4rem,5.6vw,4rem)] leading-[1.05]">Ready to dance?</h1>
-      </div>
+    <div className="sea-in mx-auto w-full max-w-[1180px] px-3 pt-2 sm:px-6">
+      {sheet === 'tips' && (
+        <Sheet title="Before you choose" onClose={() => setSheet(null)}>
+          <Tips />
+          <button onClick={() => fileInputRef.current?.click()} className="btn btn-dark mt-5 w-full"><Icon name="upload" size={17} />Choose a video</button>
+          <p className="mt-2 text-center text-[0.8rem] text-muted">MP4, MOV or WebM · up to {MAX_DURATION_S} seconds</p>
+        </Sheet>
+      )}
+      {sheet === 'moves' && (
+        <Sheet title="Moves I can coach" onClose={() => setSheet(null)}>
+          <CoachedMoves />
+        </Sheet>
+      )}
+      <input
+        id="video-input"
+        ref={fileInputRef}
+        type="file"
+        accept="video/mp4,video/quicktime,video/webm,video/*"
+        className="sr-only"
+        tabIndex={-1}
+        aria-hidden
+        onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+      />
+
+      <p className="mt-3 min-h-6 px-1 text-[0.9rem] font-medium text-muted lg:mt-6 lg:text-[1rem]">{today ?? ''}</p>
+      <h1 className="sea-head mt-1 px-1 text-[3.1rem] leading-[1.06] lg:text-[4.2rem] lg:leading-[1.05]">Ready to<br className="sm:hidden" /> dance?</h1>
 
       {stage === 'error' && errorMsg && (
-        <div className="mb-3.5 flex items-start gap-3 rounded-[2rem] bg-blush p-5">
+        <div className="cream mt-5 flex items-start gap-3 rounded-2xl bg-blush p-4">
           <Icon name="info" size={22} className="mt-0.5 shrink-0 text-berry" />
           <div>
             <p className="font-semibold text-berry">That didn&rsquo;t work</p>
@@ -321,90 +345,63 @@ export default function AnalyzeClient() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3.5 [grid-auto-rows:420px] min-[901px]:grid-cols-2 min-[901px]:[grid-auto-rows:clamp(400px,56vh,520px)]">
-        {/* Analyze a clip: the page's one pink band, with the cream sheet pulled up over it and Pip peeking. */}
-        <section id="upload" className="band flex scroll-mt-24 flex-col overflow-hidden rounded-[2.25rem] shadow-[var(--shadow)]" aria-label="Analyze a clip">
-          <div className="flex items-end justify-between gap-3 px-[22px] pt-[22px] sm:px-[26px]">
-            <div>
-              <h2 className="font-display text-[1.3rem] font-medium leading-tight">Analyze a clip</h2>
-              <p className="text-[0.95rem]">Upload a clip and I&rsquo;ll give you corrections.</p>
-            </div>
-            <Mascot width={86} className="mb-[-6px] h-auto w-[70px] shrink-0 sm:w-[86px]" />
-          </div>
-
-          <div className="relative z-[1] flex min-h-0 flex-1 flex-col gap-2.5 rounded-t-[26px] bg-surface p-4">
-            <label
-              htmlFor="video-input"
-              onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault()
-                setDragging(false)
-                pickFile(e.dataTransfer.files?.[0] ?? null)
-              }}
-              className={`group grid min-h-0 flex-1 cursor-pointer place-items-center content-center gap-2 rounded-[22px] border-[1.5px] border-dashed p-5 text-center transition-colors focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ink ${
-                dragging ? 'is-over border-ink bg-white/60' : 'border-ink/30 bg-white/35 hover:border-ink hover:bg-white/60'
-              }`}
-            >
-              {/* Three stills of the user's own moves, fanned; they spread when a video is over them. */}
-              <span aria-hidden className="relative mb-1 h-24 w-60 scale-[0.85] [@media(min-width:701px)]:scale-100">
-                {[
-                  ['/media/me/session-3.jpg', '-translate-x-[110%] translate-y-2 -rotate-[9deg] group-hover:-translate-x-[124%] group-hover:translate-y-2.5 group-hover:-rotate-[13deg] group-[.is-over]:-translate-x-[124%] group-[.is-over]:-rotate-[13deg]'],
-                  ['/media/me/session-1.jpg', 'z-[1] -translate-x-1/2 group-hover:-translate-y-1.5 group-[.is-over]:-translate-y-1.5'],
-                  ['/media/me/session-5.jpg', 'translate-x-[10%] translate-y-2 rotate-[9deg] group-hover:translate-x-[24%] group-hover:translate-y-2.5 group-hover:rotate-[13deg] group-[.is-over]:translate-x-[24%] group-[.is-over]:rotate-[13deg]'],
-                ].map(([src, move]) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={src} src={src} alt="" className={`absolute left-1/2 top-3 h-[72px] w-[116px] rounded-[10px] border-[3px] border-[#FBF3EA] object-cover shadow-[0_14px_26px_-16px_rgb(28_47_77/0.7)] transition-transform duration-500 ease-[var(--ease)] ${move}`} />
-                ))}
-              </span>
-              {file ? (
-                <>
-                  <b className="max-w-full truncate font-semibold">{file.name}</b>
-                  <small className="text-muted">{(file.size / 1024 / 1024).toFixed(1)} MB · tap to choose another</small>
-                </>
-              ) : (
-                <>
-                  <b className="font-semibold">
-                    <span className="[@media(hover:none)]:hidden">Drop your video here</span>
-                    <span className="hidden [@media(hover:none)]:inline">Pick a clip from your camera roll</span>
-                  </b>
-                  <small className="text-balance text-muted">
-                    <span className="[@media(hover:none)]:hidden">or browse your files. </span>
-                    MP4, MOV or WebM · up to {MAX_DURATION_S} seconds · {MAX_FILE_BYTES / 1024 / 1024} MB
-                  </small>
-                  <span className="btn btn-dark mt-2">Choose a video</span>
-                </>
-              )}
-              <input
-                id="video-input"
-                ref={fileInputRef}
-                type="file"
-                accept="video/mp4,video/quicktime,video/webm,video/*"
-                className="sr-only"
-                onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
-
+      <div className="mt-6 grid grid-cols-2 gap-2.5 lg:mt-8 lg:h-[400px] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-4">
+        {/* The big tile: the user's dancing, read by the app, then the page's one pink band. A video can be
+            dropped on it. */}
+        <section
+          id="upload"
+          aria-label="Upload a clip"
+          onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDragging(false)
+            pickFile(e.dataTransfer.files?.[0] ?? null)
+          }}
+          className={`col-span-2 flex scroll-mt-24 flex-col overflow-hidden rounded-2xl transition-shadow lg:col-span-1 lg:rounded-[24px] ${dragging ? 'ring-4 ring-[#F3EFE4]' : ''}`}
+        >
+          <SampleClip className="h-[186px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1" />
+          <div className="band p-4 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:p-5">
+            {file ? (
+              <>
+                <div className="min-w-0">
+                  <h2 className="truncate font-display text-[1.35rem] leading-tight lg:text-[1.5rem]">{file.name}</h2>
+                  <p className="mt-0.5 text-[0.92rem]">
+                    {(file.size / 1024 / 1024).toFixed(1)} MB ·{' '}
+                    <button onClick={() => fileInputRef.current?.click()} className="font-semibold underline underline-offset-4">choose another</button>
+                  </p>
+                </div>
+                <button onClick={start} className="btn btn-dark mt-3 w-full shrink-0 lg:mt-0 lg:w-auto">
+                  Analyze my dancing <Icon name="arrowRight" size={18} />
+                </button>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h2 className="font-display text-[1.6rem] leading-tight lg:text-[1.8rem]">Upload a clip</h2>
+                  <p className="mt-0.5 text-[0.92rem] lg:text-[0.98rem]">I&rsquo;ll give you corrections on every move.</p>
+                </div>
+                <button onClick={() => setSheet('tips')} className="btn btn-dark mt-3 w-full shrink-0 lg:mt-0 lg:w-auto">
+                  <Icon name="upload" size={17} />Choose a video
+                </button>
+              </>
+            )}
             {fileError && (
-              <p className="flex items-start gap-2 rounded-2xl bg-blush px-3 py-2 text-sm font-medium text-berry">
+              <p className="mt-3 flex basis-full items-start gap-2 rounded-xl bg-[#FBF3EA] px-3 py-2 text-sm font-medium text-berry lg:hidden">
                 <Icon name="info" size={16} className="mt-0.5 shrink-0" /> {fileError}
               </p>
-            )}
-            {file && (
-              <button onClick={start} className="btn btn-dark min-h-[52px] w-full text-base">
-                Analyze my dancing <Icon name="arrowRight" size={18} />
-              </button>
             )}
           </div>
         </section>
 
-        <LiveTile />
+        <LiveTile className="aspect-[4/5] lg:aspect-auto" />
+        <MovesTile onOpen={() => setSheet('moves')} className="aspect-[4/5] lg:aspect-auto" />
       </div>
-
-      <div className="mt-3.5 space-y-3.5">
-        <CoachedMoves />
-        <Tips />
-      </div>
+      {fileError && (
+        <p className="cream mt-3 hidden items-start gap-2 rounded-2xl bg-blush px-4 py-3 text-sm font-medium text-berry lg:flex">
+          <Icon name="info" size={16} className="mt-0.5 shrink-0" /> {fileError}
+        </p>
+      )}
     </div>
   )
 }

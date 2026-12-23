@@ -1,12 +1,12 @@
 'use client'
-// Sessions, in the vintage look: the score over time (the page's one pink band), then every session as a
-// row, grouped by month (Latest) or ranked (Top scores). The user's choice of rows over picture cards:
-// square cards looked bad with many sessions (2026-11-16).
+// Sessions, in the ocean look (the user's pick on /preview, 2026-12-21): the latest score and the line of
+// every score (the page's one pink band), the average and the count, then the clips as squares, grouped by
+// month (Latest) or ranked (Top scores). A session's rename and delete are on its own page (the menu).
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { deleteSession, displayTitle, formatDate, listSessions, useAuthToken, type SessionSummary } from '@/lib/sessions'
-import { ConfirmModal, SessionRow, useSessionActions } from '@/components/sessions/SessionCards'
+import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
 
@@ -27,7 +27,6 @@ export default function SessionsClient() {
   const [confirmAll, setConfirmAll] = useState(false)
   const [order, setOrder] = useState<Order>('latest')
   const [busy, setBusy] = useState(false)
-  const actions = useSessionActions(token, setSessions)
 
   useEffect(() => {
     if (!ready) return
@@ -60,8 +59,7 @@ export default function SessionsClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl animate-enter px-3.5 pt-2 sm:px-6">
-      {actions.dialogs}
+    <div className="sea-in mx-auto w-full max-w-[1180px] px-3 pt-2 sm:px-6">
       {confirmAll && (
         <ConfirmModal
           title="Delete every session?"
@@ -73,61 +71,49 @@ export default function SessionsClient() {
         />
       )}
 
-      <div className="mx-1.5 mb-6 mt-3.5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow mb-2 min-h-6">{loading ? '' : `${sessions.length} session${sessions.length === 1 ? '' : 's'}`}</p>
-          <h1 className="font-display text-[clamp(2.4rem,5.6vw,4rem)] leading-[1.05]">Sessions</h1>
-        </div>
-        {!loading && sessions.length > 1 && (
-          <div className="card relative inline-grid grid-cols-2 rounded-full p-1" role="group" aria-label="Order">
-            <i aria-hidden className={`absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-ink transition-transform duration-[450ms] ease-[var(--ease)] ${order === 'top' ? 'translate-x-full' : ''}`} />
-            {(['latest', 'top'] as Order[]).map((o) => (
-              <button
-                key={o}
-                onClick={() => setOrder(o)}
-                aria-pressed={order === o}
-                className={`relative z-[1] min-h-10 rounded-full px-[18px] text-[0.9rem] font-semibold transition-colors duration-300 ${order === o ? 'text-[#F8E6D6]' : 'text-muted'}`}
-              >
-                {o === 'latest' ? 'Latest' : 'Top scores'}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <h1 className="mt-3 px-1 font-display text-[3rem] leading-tight lg:mt-6">Sessions</h1>
 
       {loading ? (
-        <div className="flex items-center gap-3 px-1.5 py-8 text-muted">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-ink border-t-transparent" />
+        <div className="flex items-center gap-3 px-1.5 py-8">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#F3EFE4] border-t-transparent" />
           Loading sessions…
         </div>
       ) : error ? (
-        <p className="card p-5 text-berry">{error}</p>
+        <p className="card mt-4 p-5 text-berry">{error}</p>
       ) : sessions.length === 0 ? (
         <EmptySessions />
       ) : (
         <>
           <ScoreOverTime sessions={sessions} />
 
+          <div className="mt-6 flex items-center justify-between gap-3 px-1 lg:mt-8">
+            <h2 className="font-display text-[1.35rem] lg:text-[1.6rem]">{order === 'latest' ? 'Your clips' : 'Top scores'}</h2>
+            {sessions.length > 1 && (
+              <div className="sea-switch" role="group" aria-label="Order">
+                {(['latest', 'top'] as Order[]).map((o) => (
+                  <button key={o} onClick={() => setOrder(o)} aria-pressed={order === o}>
+                    {o === 'latest' ? 'Latest' : 'Top scores'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {order === 'latest' ? (
             months.map(({ month, list }) => (
-              <section key={month} aria-label={month}>
-                <h2 className="mx-2 mb-2.5 mt-[26px] font-display text-[1.3rem] font-medium">{month}</h2>
-                <ul className="card rounded-[2.25rem] p-2.5">
-                  {list.map((x) => <SessionRow key={x.id} session={x} onRename={actions.rename} onDelete={actions.remove} />)}
-                </ul>
+              <section key={month} aria-label={month} className="mt-3">
+                <h3 className="mb-2 px-1 text-[0.88rem] font-semibold">{month}</h3>
+                <Clips list={list} />
               </section>
             ))
           ) : (
-            <section aria-label="Highest score first">
-              <h2 className="mx-2 mb-2.5 mt-[26px] font-display text-[1.3rem] font-medium">Highest score first</h2>
-              <ul className="card rounded-[2.25rem] p-2.5">
-                {top.map((x, i) => <SessionRow key={x.id} session={x} rank={i + 1} onRename={actions.rename} onDelete={actions.remove} />)}
-              </ul>
+            <section aria-label="Highest score first" className="mt-3">
+              <Clips list={top} />
             </section>
           )}
 
-          <div className="mt-5 flex justify-end px-1">
-            <button onClick={() => setConfirmAll(true)} className="btn btn-quiet btn-sm">
+          <div className="mt-6 flex justify-end px-1">
+            <button onClick={() => setConfirmAll(true)} className="btn btn-sea-quiet btn-sm">
               <Icon name="trash" size={16} /> Delete all
             </button>
           </div>
@@ -137,37 +123,77 @@ export default function SessionsClient() {
   )
 }
 
+/** The sessions as squares: the picture, a Live tag, the score. */
+function Clips({ list }: { list: SessionSummary[] }) {
+  return (
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 lg:gap-3">
+      {list.map((x) => <Clip key={x.id} session={x} />)}
+    </ul>
+  )
+}
+
+function Clip({ session }: { session: SessionSummary }) {
+  const [thumbOk, setThumbOk] = useState(true)
+  const title = displayTitle(session.title)
+  const live = /^live session/i.test(title)
+  const score = session.overall_score
+  return (
+    <li>
+      <Link
+        href={`/session/${session.id}`}
+        aria-label={`${title}, ${formatDate(session.created_at)}${score === null ? '' : `, score ${score}`}`}
+        title={`${title} · ${formatDate(session.created_at)}`}
+        className="group relative block aspect-square overflow-hidden rounded-xl bg-[#14233A] lg:rounded-2xl"
+      >
+        {session.thumb_url && thumbOk ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={session.thumb_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" loading="lazy" onError={() => setThumbOk(false)} />
+        ) : (
+          <span className="flex h-full items-end justify-center"><Mascot color="sand" width={64} mood="sleepy" className="h-auto w-12" /></span>
+        )}
+        {live && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#14233A] px-2 py-0.5 text-[0.68rem] font-bold text-[#F8E6D6] lg:left-2 lg:top-2 lg:text-[0.72rem]">Live</span>}
+        {score !== null && (
+          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#FBF3EA] px-2 py-0.5 text-[0.8rem] font-bold tabular-nums text-ink lg:bottom-2 lg:left-2 lg:px-2.5 lg:text-[0.85rem]">{score}</span>
+        )}
+      </Link>
+    </li>
+  )
+}
+
 /** The score over time: best, average and change since the first scored session, over a line of every session's score. */
 function ScoreOverTime({ sessions }: { sessions: SessionSummary[] }) {
   const scored = sessions.filter((s) => typeof s.overall_score === 'number').reverse()   // oldest first
-  if (scored.length === 0) return null
   const scores = scored.map((s) => s.overall_score as number)
-  const best = Math.max(...scores)
-  const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-  const change = scores.at(-1)! - scores[0]
-  const kpis: Array<[string, string]> = [[String(best), 'best'], [String(avg), 'average']]
-  // Only an improvement is shown (the user, 2026-11-25): a drop since the first session is left out.
-  if (scored.length > 1 && change > 0) kpis.push([`+${change}`, 'since your first'])
+  const latest = scores.at(-1)
+  const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null
+  const change = scores.length > 1 ? scores.at(-1)! - scores[0] : 0
 
   return (
-    <section className="card overflow-hidden rounded-[2.25rem] p-0" aria-label="Your scores over time">
-      <div className="band flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2.5 px-6 pb-[18px] pt-5">
-        <h2 className="font-display text-[1.3rem] font-medium">Your scores over time</h2>
-        <dl className="flex flex-wrap gap-x-6 gap-y-1.5">
-          {kpis.map(([v, label]) => (
-            <div key={label} className="flex items-baseline gap-[7px]">
-              <dd className="font-display text-[1.35rem] leading-none sm:text-[1.6rem]">{v}</dd>
-              <dt className="text-[0.84rem]">{label}</dt>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <div className="px-6 py-3.5">
+    <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-[minmax(0,1fr)_220px_220px] lg:gap-4">
+      <section className="band col-span-2 rounded-2xl p-4 lg:col-span-1 lg:rounded-[24px] lg:p-5" aria-label="Your scores over time">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[0.85rem] font-semibold lg:text-[0.9rem]">Latest score</p>
+            <p className="mt-1 font-display text-[2.8rem] leading-none lg:text-[3rem]">
+              {latest ?? '–'}{latest !== undefined && <span className="ml-1 font-sans text-[1rem] font-semibold">/100</span>}
+            </p>
+          </div>
+          {/* Only an improvement is shown (the user, 2026-11-25): a drop since the first session is left out. */}
+          {change > 0 && <span className="mb-1 rounded-full bg-[#FBF3EA] px-3 py-1 text-[0.8rem] font-semibold lg:text-[0.85rem]">+{change} since your first</span>}
+        </div>
         {scored.length > 1
-          ? <TrendLine sessions={scored} />
-          : <p className="py-6 text-center text-muted">Your scores will draw a line here after your second session.</p>}
+          ? <div className="mt-3"><TrendLine sessions={scored} /></div>
+          : <p className="mt-3 py-4 text-[0.92rem]">Your scores will draw a line here after your second session.</p>}
+      </section>
+      <div className="sun-tile flex flex-col justify-between rounded-2xl p-4 lg:rounded-[24px] lg:p-5">
+        <p className="text-[0.82rem] font-semibold lg:text-[0.9rem]">Average</p>
+        <p className="mt-1 font-display text-[2.3rem] leading-none lg:text-[3.4rem]">{avg ?? '–'}</p>
       </div>
-    </section>
+      <div className="sea-shade flex flex-col justify-between rounded-2xl p-4 lg:rounded-[24px] lg:p-5">
+        <p className="text-[0.82rem] font-semibold lg:text-[0.9rem]">Sessions</p>
+        <p className="mt-1 font-display text-[2.3rem] leading-none lg:text-[3.4rem]">{sessions.length}</p>
+      </div>
+    </div>
   )
 }
 
@@ -184,7 +210,7 @@ function TrendLine({ sessions }: { sessions: SessionSummary[] }) {
     return () => ro.disconnect()
   }, [])
 
-  const H = 150, L = 30, R = 14, T = 16, B = 26
+  const H = 120, L = 30, R = 14, T = 12, B = 24
   const scores = sessions.map((s) => s.overall_score as number)
   const lo = Math.max(0, Math.floor((Math.min(...scores) - 6) / 10) * 10)
   const x = (i: number) => L + (i * (W - L - R)) / (sessions.length - 1)
@@ -198,7 +224,7 @@ function TrendLine({ sessions }: { sessions: SessionSummary[] }) {
   const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
   return (
-    <svg ref={ref} className="block h-[150px] w-full overflow-visible" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Score of each session, oldest to newest">
+    <svg ref={ref} className="block h-[120px] w-full overflow-visible" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Score of each session, oldest to newest">
       <defs>
         <linearGradient id="trendArea" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#D48D91" stopOpacity="0.45" />
@@ -233,15 +259,20 @@ function TrendLine({ sessions }: { sessions: SessionSummary[] }) {
 
 export function EmptySessions() {
   return (
-    <div className="card flex flex-col items-center gap-4 rounded-[2.25rem] px-6 py-12 text-center">
+    <div className="sea-glass mt-4 flex flex-col items-center gap-4 rounded-[24px] px-6 py-12 text-center">
       <Mascot width={120} look={1} mood="sleepy" />
       <div>
         <p className="font-display text-2xl">Nothing here yet</p>
         <p className="mt-1 text-muted">Coached clips and saved Live sessions will appear here.</p>
       </div>
-      <Link href="/analyze" className="btn btn-dark">
-        <Icon name="upload" size={18} /> Upload a video
-      </Link>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Link href="/analyze" className="btn btn-sea">
+          <Icon name="upload" size={18} /> Upload a video
+        </Link>
+        <Link href="/live" className="btn btn-sea-quiet">
+          <Icon name="camera" size={18} /> Dance live
+        </Link>
+      </div>
     </div>
   )
 }
