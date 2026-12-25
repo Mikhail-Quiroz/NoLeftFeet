@@ -10,7 +10,6 @@ import Results from '@/components/results/Results'
 import { ConfirmModal, RenameModal } from '@/components/sessions/SessionCards'
 import Sheet, { SheetItem } from '@/components/ui/Sheet'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 
 export default function SessionPage() {
   const params = useParams()
@@ -88,7 +87,6 @@ export default function SessionPage() {
     return (
       <div className="mx-auto max-w-xl space-y-6 px-4 py-16 sm:px-6">
         <div className="card flex flex-col items-center gap-4 p-8 text-center">
-          <Mascot color="blush" width={110} look={1} mood="oops" />
           <p className="font-display text-2xl">{error ?? 'Something went wrong'}</p>
           <button onClick={() => router.push('/diary')} className="btn btn-dark">
             <Icon name="arrowLeft" size={18} /> Back to sessions

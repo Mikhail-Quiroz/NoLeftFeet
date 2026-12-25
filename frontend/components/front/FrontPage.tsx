@@ -6,7 +6,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import Mascot from '@/components/ui/Mascot'
 import LiveDemo from './LiveDemo'
 import s from './FrontPage.module.css'
 
@@ -163,7 +162,7 @@ export default function FrontPage() {
   return (
     <div ref={pageRef} className={s.page}>
       <header ref={topRef} className={s.top}>
-        <Link className={s.brand} href="/" aria-label="NoLeftFeet, top of page"><Mascot width={38} />NoLeftFeet</Link>
+        <Link className={s.brand} href="/" aria-label="NoLeftFeet, top of page">NoLeftFeet</Link>
         <Link className={`${s.btn} ${s.btnCream}`} href="/auth">Log in</Link>
       </header>
 
@@ -220,7 +219,6 @@ export default function FrontPage() {
             </article>
 
             <div className={`${s.close} ${s.rv}`}>
-              <Mascot width={116} />
               {/* data-nosnippet: never the text of a search result (the user, 2026-11-25) */}
               <h2 data-nosnippet>Ready to dance?</h2>
               <div className={s.actions}>

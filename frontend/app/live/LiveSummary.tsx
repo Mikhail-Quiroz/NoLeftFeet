@@ -13,7 +13,6 @@ import { trackToGzip, type PoseTrack } from '@/lib/upload/poseTrack'
 import { saveSession, useAuthToken } from '@/lib/sessions'
 import Results from '@/components/results/Results'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 
 /** Everything a finished /live session leaves behind, on the session clock (performance.now()). */
 export interface LiveSessionData {
@@ -139,8 +138,7 @@ export default function LiveSummary({ data, onDone }: { data: LiveSessionData; o
 
   if (moves === 0) {
     return (
-      <div className="card flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-        <Mascot color="lilac" width={120} look={-1} mood="sleepy" />
+      <div className="card p-6 sm:p-8">
         <div className="space-y-3">
           <h2 className="font-display text-2xl font-extrabold">I could not identify any moves.</h2>
           <p className="text-muted">

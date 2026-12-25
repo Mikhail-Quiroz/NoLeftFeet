@@ -17,7 +17,6 @@ import { MOVE_FAMILY, MOVE_LABEL, MOVE_TALLY, MOVE_VERB } from '@/lib/moves'
 import { useSampleSkeleton } from '@/lib/useSampleSkeleton'
 import { Feedback } from '@/components/results/Results'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 import MoveIcon from '@/components/ui/MoveIcon'
 
 /** `at`: seconds into session.mp4 when Live says it, about 0.43 s after the move ends, as it does live. */
@@ -140,7 +139,6 @@ export default function LiveDemo({ onClose, cta }: { onClose: () => void; cta: {
                 {shown} <small className="text-base">{shown === 1 ? 'move' : 'moves'}</small>
               </h2>
             </div>
-            <Mascot width={64} className="mb-[-24px] shrink-0" />
           </div>
           <div className="relative z-[1] flex min-h-0 flex-1 flex-col rounded-t-[26px] bg-surface px-[18px] pb-4 pt-1.5">
             <ol className="min-h-[120px] flex-1 overflow-auto" aria-live="polite" aria-label="Feedback, newest first">

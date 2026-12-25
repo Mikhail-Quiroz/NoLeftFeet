@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react'
 import { cachedSessions, deleteSession, displayTitle, formatDate, listSessions, useAuthToken, type SessionSummary } from '@/lib/sessions'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 
 type Order = 'latest' | 'top'
 
@@ -155,7 +154,7 @@ function Clip({ session }: { session: SessionSummary }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={session.thumb_url} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" loading="lazy" onError={() => setThumbOk(false)} />
         ) : (
-          <span className="flex h-full items-end justify-center"><Mascot color="sand" width={64} mood="sleepy" className="h-auto w-12" /></span>
+          <span className="flex h-full items-center justify-center text-[#F8E6D6]/40"><Icon name="play" size={26} /></span>
         )}
         {live && <span className="absolute left-1.5 top-1.5 rounded-full bg-[#14233A] px-2 py-0.5 text-[0.68rem] font-bold text-[#F8E6D6] lg:left-2 lg:top-2 lg:text-[0.72rem]">Live</span>}
         {score !== null && (
@@ -266,7 +265,6 @@ function TrendLine({ sessions }: { sessions: SessionSummary[] }) {
 export function EmptySessions() {
   return (
     <div className="sea-glass mt-4 flex flex-col items-center gap-4 rounded-[24px] px-6 py-12 text-center">
-      <Mascot width={120} look={1} mood="sleepy" />
       <div>
         <p className="font-display text-2xl">Nothing here yet</p>
         <p className="mt-1 text-muted">Coached clips and saved Live sessions will appear here.</p>

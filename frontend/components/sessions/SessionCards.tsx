@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { deleteSession, displayTitle, formatDate, renameSession, type SessionSummary } from '@/lib/sessions'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 
 /**
  * One session as a row: a thumbnail, its name (with a Live tag for live sessions), the date and number of
@@ -49,8 +48,8 @@ export function SessionRow({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={session.thumb_url} alt="" className="h-full w-full object-cover" loading="lazy" onError={() => setThumbOk(false)} />
         ) : (
-          <div className="flex h-full items-end justify-center">
-            <Mascot color="sand" width={64} mood="sleepy" className="h-auto w-12" />
+          <div className="flex h-full items-center justify-center text-[#F8E6D6]/50">
+            <Icon name="play" size={26} />
           </div>
         )}
       </div>

@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { enabledProviders } from '@/lib/authProviders'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 import LiveDemo from '@/components/front/LiveDemo'
 
 type Mode = 'signin' | 'signup'
@@ -93,14 +92,13 @@ export default function AuthPage() {
   )
 
   return (
-    // On the water (the /preview sign-in the user picked): Pip and the name, then the user's clip and, beside
+    // On the water (the /preview sign-in the user picked): the name, then the user's clip and, beside
     // it on a computer (under it on a phone), "Ready to dance?" and the sign-in card, the page's pink band.
     // Apple and Google come first; email is one tap away.
     <div className="sea-in mx-auto w-full max-w-[1180px] px-4 pb-6 pt-[max(0.75rem,var(--safe-top))] sm:px-6">
       <header className="flex h-[64px] items-center sm:h-[84px]">
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5" aria-label="NoLeftFeet home">
-          <Mascot width={34} className="h-auto w-[30px] sm:w-[34px]" />
-          <span className="font-display text-[1.15rem] sm:text-[1.3rem]">NoLeftFeet</span>
+        <Link href="/" className="flex items-center" aria-label="NoLeftFeet home">
+          <span className="font-display text-[1.3rem] sm:text-[1.5rem]">NoLeftFeet</span>
         </Link>
       </header>
 

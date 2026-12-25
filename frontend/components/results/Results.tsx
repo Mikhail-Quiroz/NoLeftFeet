@@ -13,7 +13,6 @@ import { formatTime, metricLabel, type ReportMove, type SessionReport } from '@/
 import { notesFor, type VideoNote } from '@/lib/upload/notes'
 import type { PoseTrack } from '@/lib/upload/poseTrack'
 import Icon from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 import MoveIcon, { FAMILY_STYLE } from '@/components/ui/MoveIcon'
 import Sheet from '@/components/ui/Sheet'
 import MoveTrack, { type TrackMove } from './MoveTrack'
@@ -381,8 +380,7 @@ function More({ fb, move }: { fb: RepFeedback; move: ReportMove }) {
 
 function NoMoves() {
   return (
-    <div className="card flex flex-col items-start gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
-      <Mascot color="lilac" width={120} look={-1} mood="oops" />
+    <div className="card p-6 sm:p-8">
       <div className="space-y-2">
         <h2 className="font-display text-2xl">I could not identify any moves.</h2>
         <p className="text-muted">

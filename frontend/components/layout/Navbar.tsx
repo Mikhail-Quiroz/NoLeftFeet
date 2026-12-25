@@ -8,7 +8,6 @@ import { LOCAL_MODE, LOCAL_TOKEN } from '@/lib/local-mode'
 import { deleteAccount, forgetSessions, wakeBackend } from '@/lib/sessions'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon, { type IconName } from '@/components/ui/Icon'
-import Mascot from '@/components/ui/Mascot'
 import Sheet, { SheetItem } from '@/components/ui/Sheet'
 
 interface NavbarProps {
@@ -96,12 +95,11 @@ export default function Navbar({ email }: NavbarProps) {
           </div>
         </Sheet>
       )}
-      {/* On the water: Pip and the name, the tabs on a dark backing (computer), the account. */}
+      {/* On the water: the name, the tabs on a dark backing (computer), the account. */}
       <header className="app-top relative z-40 pt-[max(0.75rem,var(--safe-top))]">
         <nav className="mx-auto flex h-[64px] max-w-[1180px] items-center justify-between gap-3 px-4 sm:h-[84px] sm:px-6" aria-label="Main">
-          <Link href={email ? '/analyze' : '/'} className="group flex items-center gap-2 sm:gap-2.5" aria-label="NoLeftFeet home">
-            <Mascot width={34} className="h-auto w-[30px] transition-transform group-hover:-translate-y-0.5 sm:w-[34px]" />
-            <span className="font-display text-[1.15rem] sm:text-[1.3rem]">NoLeftFeet</span>
+          <Link href={email ? '/analyze' : '/'} className="flex items-center" aria-label="NoLeftFeet home">
+            <span className="font-display text-[1.3rem] sm:text-[1.5rem]">NoLeftFeet</span>
           </Link>
 
           {email && (
