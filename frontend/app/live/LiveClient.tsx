@@ -18,6 +18,7 @@ import Icon from '@/components/ui/Icon'
 import Sheet from '@/components/ui/Sheet'
 import MoveIcon from '@/components/ui/MoveIcon'
 import LiveDemo from '@/components/front/LiveDemo'
+import { SampleClip } from '../analyze/HomeParts'
 import LiveSummary, { type LiveSessionData } from './LiveSummary'
 
 const NO_TALLIES = Object.fromEntries(ALL_MOVES.map((k) => [k, 0])) as Record<MoveKind, number>
@@ -624,18 +625,17 @@ export default function LiveClient() {
         {showDebug && stage === 'active' && <span className="chip bg-surface text-ink">{fps} fps</span>}
       </header>
 
-      {/* Before a session: the camera's frame (it turns on with Start), with the controls on it, beside the
-          panel that will list the moves. */}
+      {/* Before a session: the user's clip where the camera will be (it turns on with Start), with the
+          controls on it, beside the panel that will list the moves. */}
       {before && (
         <div className="mt-5 grid grid-cols-1 gap-5 min-[901px]:grid-cols-[minmax(0,1fr)_360px]">
           <div className="relative aspect-[3/4] max-h-[calc(100svh-15rem)] w-full overflow-hidden rounded-[24px] bg-[#14233A] text-[#F8E6D6] sm:aspect-video sm:max-h-none">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_40%,rgb(111_143_165/0.25),transparent)]" />
-            <div className="absolute inset-x-[8%] bottom-[30%] top-[16%] sm:inset-x-[30%] sm:bottom-[26%] sm:top-[16%]" aria-hidden>
-              {['left-0 top-0 border-l-[3px] border-t-[3px] rounded-tl-[14px]', 'right-0 top-0 border-r-[3px] border-t-[3px] rounded-tr-[14px]',
-                'bottom-0 left-0 border-b-[3px] border-l-[3px] rounded-bl-[14px]', 'bottom-0 right-0 border-b-[3px] border-r-[3px] rounded-br-[14px]'].map((c) => (
-                <i key={c} className={`absolute h-[34px] w-[34px] border-[rgb(248_230_214/0.9)] ${c}`} />
-              ))}
+            {/* Until Start, the user's own dancing plays here with its skeleton, under a soft blue shade (as on
+                /preview: "much more aesthetic this way"). The camera only turns on with Start. */}
+            <div className="absolute inset-0" aria-hidden>
+              <SampleClip className="h-full w-full !bg-[#14233A]" position="50% 35%" />
             </div>
+            <div className="pointer-events-none absolute inset-0 bg-[#14233A]/25" />
             <p className="absolute left-1/2 top-5 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#14233A]/80 px-3.5 py-1.5 text-[0.85rem] font-semibold sm:text-[0.9rem]">
               <Icon name="camera" size={15} strokeWidth={2.4} />Fit your whole body in the frame
             </p>

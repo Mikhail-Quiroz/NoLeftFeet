@@ -5,7 +5,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
-import { deleteSession, displayTitle, formatDate, listSessions, useAuthToken, type SessionSummary } from '@/lib/sessions'
+import { cachedSessions, deleteSession, displayTitle, formatDate, listSessions, useAuthToken, type SessionSummary } from '@/lib/sessions'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
@@ -34,9 +34,15 @@ export default function SessionsClient() {
       setLoading(false)
       return
     }
+    // This tab's last list first (instant), then the fresh one from the backend replaces it.
+    const cached = cachedSessions(token)
+    if (cached) {
+      setSessions(cached)
+      setLoading(false)
+    }
     listSessions(token)
       .then(setSessions)
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => { if (!cached) setError(e.message) })
       .finally(() => setLoading(false))
   }, [ready, token])
 

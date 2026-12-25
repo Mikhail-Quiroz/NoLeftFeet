@@ -303,7 +303,7 @@ body {
  * The ocean (the user's pick on /preview, live since 2026-12-23: "Soft on teal"). Green-blue water from the
  * top of the page down, soft beams of light from the top right that sway slowly, and the seabed at the end of
  * each page (components/ui/Ocean.tsx). Cream text on the water; cards stay cream with ink text, and the pink
- * band stays on the ONE tile that matters most on a screen. The front page keeps the vintage sky (FrontPage).
+ * band stays on the ONE tile that matters most on a screen. The front page is on the water too.
  * Contrast is checked on screenshots, not only on the colors: under the light, small text sits on a dark
  * see-through backing (.sea-shade) or in cream (muted text measured 4.1:1 under the beams).
  */
@@ -323,9 +323,6 @@ body { color: var(--sea-text); --color-muted: var(--sea-muted); }
 .card, .band, .shell, .sun-tile, .frost, .glass, .sheet, .field, .btn-quiet, .btn-outline, .cream, [data-cream] {
   --color-muted: #4A5A72;
 }
-/* The front page: its vintage sky. */
-html:has([data-front]) { background: #A9BFCC; }
-html:has([data-front]) body { color: var(--color-ink); }
 
 @layer components {
   /* Every cream surface keeps its ink text on the water. */

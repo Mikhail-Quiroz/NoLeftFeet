@@ -1,12 +1,12 @@
 /*
- * The front page, after the user's sketch (2026-11-13), in the vintage palette they picked:
- * Blue Dust #93AEBF, Prussian Blue #1C2F4D, Pistachio Shell #F2CEAE, Matte Light Red #D48D91, Bean #400D01.
- * A pale dusty-blue page with warm light (the layout's sky), Prussian type in Playfair Display, cream for
- * cards and pills. One continuous scroll, the browser's own (no tension, like any normal page): the
+ * The front page, after the user's sketch (2026-11-13), on the water like the rest of the app (the ocean
+ * look): teal water with the light from the top right (the layout's Backdrop), cream type, Young Serif for
+ * the big lines (no italic: the user found Playfair with an italic word "AI feeling"), the pale sun color for
+ * the "No Left Feet" pill, and the pink band once, on Mikhail's note. One continuous scroll, the browser's own (no tension, like any normal page): the
  * blurred wide video peeking at the bottom grows to fill the screen with the tagline, holds a moment,
  * then shrinks away upward as Mikhail's note rises in. Stop while the tagline mostly fills the screen and
  * it eases onto it (FrontPage.tsx).
- * Contrast: Prussian on the page 5.8:1 at its darkest; cream on Prussian 9.1:1; Prussian on cream 9.1:1.
+ * Contrast: cream on the water 5.8:1 at its lightest; Prussian on cream 9.1:1; ink on the pink band as in the app.
  */
 .page {
   --prussian: #1C2F4D;
@@ -15,12 +15,15 @@
   --bean: #400D01;
   --pip: #E9B44C;
   --serif: var(--font-nf-display), Georgia, "Times New Roman", serif;
+  --head: var(--font-sea-head);
+  --sea: #F3EFE4;
+  --sea-muted: #D3E2E8;
   --sans: var(--font-nf-sans), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --vh: 100vh;              /* set from the window's real height by the script */
   --g: clamp(14px, 3vw, 40px);
   --top: 88px;
   --peek: 13vh;
-  color: var(--prussian);
+  color: var(--sea);
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.5;
@@ -29,23 +32,23 @@
 /* No default margins, at zero specificity so each element's own margin (.how, .lede) still applies. */
 :where(.page) :where(h1, h2, p) { margin: 0; }
 .page video, .page svg, .page img { display: block; }
-.page :focus-visible { outline: 3px solid var(--prussian); outline-offset: 3px; border-radius: 10px; }
+.page :focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; border-radius: 10px; }
 
 /* ---- Top bar: the name, and Log in ---- */
 .top { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; padding: max(16px, var(--safe-top)) var(--g) 14px; pointer-events: none; }
 .top > * { pointer-events: auto; }
-.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(188, 205, 216, 0.78); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 1px 0 rgba(28, 47, 77, 0.08); opacity: 0; transition: opacity 0.3s; }
+.top::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(13, 79, 98, 0.82); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08); opacity: 0; transition: opacity 0.3s; }
 .solid::before { opacity: 1; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 500 23px/1 var(--serif); letter-spacing: -0.01em; }
 .brand svg { width: 38px; height: auto; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; font: 600 15px/1 var(--sans); white-space: nowrap; transition: transform 0.25s var(--ease), background-color 0.2s, box-shadow 0.25s; }
 .btn:active { transform: scale(0.97); }
-.btnInk { background: var(--prussian); color: var(--cream-light); box-shadow: 0 12px 26px -14px rgba(28, 47, 77, 0.9); }
-.btnInk:hover { background: #26406A; transform: translateY(-1px); }
-.btnCream { background: var(--cream-light); color: var(--prussian); box-shadow: 0 10px 24px -16px rgba(28, 47, 77, 0.7); }
-.btnCream:hover { background: #fff; }
-.btnLine { color: var(--prussian); box-shadow: inset 0 0 0 1.5px rgba(28, 47, 77, 0.55); }
-.btnLine:hover { background: rgba(28, 47, 77, 0.07); }
+.btnCream { background: var(--sea); color: var(--prussian); box-shadow: 0 12px 26px -14px rgba(4, 12, 24, 0.7); }
+.btnCream:hover { background: #fff; transform: translateY(-1px); }
+.btnLine { color: var(--sea); box-shadow: inset 0 0 0 1.5px rgba(243, 239, 228, 0.6); }
+.btnLine:hover { background: rgba(255, 255, 255, 0.08); }
+.btnQuiet { background: rgba(255, 255, 255, 0.1); color: var(--sea); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.btnQuiet:hover { background: rgba(255, 255, 255, 0.16); }
 .btnLg { min-height: 54px; padding: 0 28px; font-size: 16px; }
 
 /* ---- The opening: one pinned screen while the video grows and holds, then it scrolls away ---- */
@@ -55,19 +58,17 @@
 /* The headline and the fast video, side by side in the middle */
 .hero { position: absolute; left: var(--g); right: var(--g); top: var(--top); bottom: calc(var(--peek) + 26px); display: flex; align-items: center; justify-content: center; gap: clamp(32px, 6vw, 96px); will-change: transform, opacity; }
 .heroText { flex: 0 1 560px; }
-.hero h1 { font: 400 clamp(2.7rem, 4.9vw, 4.5rem)/1.04 var(--serif); letter-spacing: -0.02em; }
-.word { display: inline-block; font-style: italic; padding: 0.02em 0.36em 0.1em; margin-top: 0.1em; border-radius: 999px; background: var(--cream); box-shadow: 0 12px 30px -18px rgba(64, 13, 1, 0.55); white-space: nowrap; }
-.lede { margin-top: 22px; font-size: clamp(1.05rem, 1.35vw, 1.2rem); max-width: 26em; }
+.hero h1 { font: 400 clamp(2.5rem, 4.5vw, 4.2rem)/1.08 var(--head); letter-spacing: -0.01em; }
+.word { display: inline-block; padding: 0.04em 0.36em 0.1em; margin-top: 0.12em; border-radius: 999px; background: #EFE6C4; color: var(--prussian); box-shadow: 0 12px 30px -18px rgba(4, 12, 24, 0.7); white-space: nowrap; }
+.lede { color: var(--sea-muted); margin-top: 22px; font-size: clamp(1.05rem, 1.35vw, 1.2rem); max-width: 26em; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .card {
-  flex: none; height: min(100%, 640px); aspect-ratio: 3 / 4; padding: 10px; border-radius: 30px;
-  /* grounded: light peach, warming to only a soft rose blush at the bottom (the user: pink is "a beautiful
-     gift of scarcity", so the sky's pink on the left stays the one strong pink here), a crisp edge with a
-     thin light rim on top, and a shadow that sits close under it as well as the soft one further out */
-  background: linear-gradient(180deg, #EFD0B6 0%, #E6BBAB 58%, #D2A29C 100%);
-  box-shadow: 0 0 0 1px rgba(64, 13, 1, 0.16), 0 2px 0 rgba(255, 255, 255, 0.45) inset, 0 18px 26px -16px rgba(28, 47, 77, 0.55), 0 50px 90px -50px rgba(28, 47, 77, 0.7);
+  flex: none; height: min(100%, 640px); aspect-ratio: 3 / 4; border-radius: 28px;
+  /* a plain rounded rectangle on the water, like the sign-in clip (the user: "just recangle"), with a thin
+     light edge and a shadow below */
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 18px 26px -16px rgba(4, 12, 24, 0.6), 0 50px 90px -50px rgba(4, 12, 24, 0.8);
 }
-.frame { position: relative; width: 100%; height: 100%; border-radius: 21px; overflow: hidden; background: #6C7F8E; }
+.frame { position: relative; width: 100%; height: 100%; border-radius: inherit; overflow: hidden; background: #14233A; }
 .frame video { width: 100%; height: 100%; object-fit: cover; }
 /* "See a live demo", in the video's bottom corner: frosted cream like the app's chips over video */
 .demo { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 9px; padding: 5px 15px 5px 5px; border-radius: 999px; background: rgba(248, 230, 214, 0.88); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 10px 24px -14px rgba(28, 47, 77, 0.6); color: var(--prussian); font: 600 14px/1 var(--sans); white-space: nowrap; transition: transform 0.25s var(--ease), background-color 0.2s; }
@@ -76,24 +77,21 @@
 .demo i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--prussian); color: var(--cream-light); }
 
 /* The wide video: blurred from the start; a window that grows, fills the screen, then settles above */
-.reel { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--vh) * 1.5); background: #61768A; will-change: clip-path; }
+.reel { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--vh) * 1.5); background: #0D4F62; will-change: clip-path; }
 .reel video, .tint { position: absolute; left: 0; top: 0; width: 100%; height: var(--vh); }
 .reel video { object-fit: cover; transform: scale(1.1); filter: blur(16px) saturate(1.1); }
-.tint { background: linear-gradient(180deg, rgba(28, 47, 77, 0.32), rgba(28, 47, 77, 0.5)); opacity: 0.45; }
-.tagline { position: absolute; left: 50%; top: 0; width: min(1000px, 88vw); text-align: center; color: var(--cream-light); font: 400 clamp(2.1rem, 5.2vw, 4.3rem)/1.1 var(--serif); letter-spacing: -0.02em; text-shadow: 0 2px 30px rgba(28, 47, 77, 0.5); opacity: 0; will-change: transform, opacity; }
-.tagline em { font-style: italic; }
+.tint { background: linear-gradient(180deg, rgba(14, 101, 116, 0.4), rgba(13, 79, 98, 0.58)); opacity: 0.45; }
+.tagline { position: absolute; left: 50%; top: 0; width: min(1000px, 88vw); text-align: center; color: var(--sea); font: 400 clamp(2rem, 4.8vw, 4rem)/1.12 var(--head); letter-spacing: -0.01em; text-shadow: 0 2px 30px rgba(4, 12, 24, 0.55); opacity: 0; will-change: transform, opacity; }
+.tagline em { font-style: normal; }
 
-/* ---- The note: "From Mikhail, the dancer behind NoLeftFeet" over one plain cream card, in the user's own words ---- */
+/* ---- The note: "From Mikhail, the dancer behind NoLeftFeet" over the pink band, in the user's own words ---- */
 .info { padding: clamp(16px, 3vh, 32px) var(--g) 0; }
 .how { margin: 0 0 clamp(26px, 4.2vh, 40px) 4px; font: 400 clamp(1.75rem, 3.1vw, 2.6rem)/1.15 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
 .wrap { max-width: 1240px; margin-inline: auto; }
-/* translucent, like the glass card at the bottom of speakeasy.run: the sky shows through, softly blurred, with a thin light edge */
+/* the page's one pink band (the app's .band, with its ink text) */
 .note {
   --np: clamp(1.08rem, 1.4vw, 1.25rem); border-radius: 30px; overflow: hidden;
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: 0 24px 50px -30px rgba(4, 12, 24, 0.7);
 }
 .sheet { padding: clamp(16px, 2.2vw, 26px) clamp(22px, 3.6vw, 48px) clamp(18px, 2.4vw, 28px); }   /* a snug box, a little apart from the heading */
 .note p { max-width: none; font: 400 var(--np)/1.65 var(--sans); text-wrap: pretty; }   /* the same face as the hero's "Coaching for your leaps..." line */
@@ -104,9 +102,9 @@
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
 .close { padding: clamp(76px, 12.5vh, 136px) 0 clamp(72px, 11vh, 120px); text-align: center; }
 .close svg { margin: 0 auto 22px; }
-.close h2 { font: 400 clamp(2.6rem, 5.4vw, 4.4rem)/1.06 var(--serif); letter-spacing: -0.02em; }
+.close h2 { font: 400 clamp(2.5rem, 5vw, 4.2rem)/1.08 var(--head); letter-spacing: -0.01em; }
 .close .actions { justify-content: center; }
-.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 24px 0 calc(36px + var(--safe-bottom)); border-top: 1px solid rgba(28, 47, 77, 0.22); font-size: 15px; font-weight: 500; }
+.footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 24px 0 8px; border-top: 1px solid rgba(255, 255, 255, 0.18); color: var(--sea-muted); font-size: 15px; font-weight: 500; }
 .footer a:hover { text-decoration: underline; }
 
 /* ---- Phone ---- */
@@ -117,8 +115,7 @@
   .lede { margin-top: 12px; font-size: 1rem; }
   .actions { margin-top: 16px; }
   .hero .btnLg { min-height: 46px; padding: 0 20px; font-size: 15px; }
-  .card { flex: 1 1 0; min-height: 0; height: auto; align-self: center; padding: 7px; border-radius: 24px; }
-  .frame { border-radius: 18px; }
+  .card { flex: 1 1 0; min-height: 0; height: auto; align-self: center; border-radius: 24px; }
   .note { --np: 1rem; }
   .brand { font-size: 21px; } .brand svg { width: 34px; }
 }

@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase'
 import { LOCAL_MODE, LOCAL_TOKEN } from '@/lib/local-mode'
-import { deleteAccount } from '@/lib/sessions'
+import { deleteAccount, forgetSessions, wakeBackend } from '@/lib/sessions'
 import { ConfirmModal } from '@/components/sessions/SessionCards'
 import Icon, { type IconName } from '@/components/ui/Icon'
 import Mascot from '@/components/ui/Mascot'
@@ -34,6 +34,7 @@ export default function Navbar({ email }: NavbarProps) {
   const handleSignOut = async () => {
     if (!LOCAL_MODE) {
       const supabase = createClient()
+      forgetSessions()
       await supabase.auth.signOut()
     }
     router.push('/auth')
@@ -58,6 +59,11 @@ export default function Navbar({ email }: NavbarProps) {
     }
     setDeleting(false)
   }
+
+  // Wake the backend (it sleeps when idle) for anyone signed in or signing in, before they open Sessions.
+  useEffect(() => {
+    if (email || pathname.startsWith('/auth')) wakeBackend()
+  }, [email, pathname])
 
   const initial = (email ?? '?').trim().charAt(0).toUpperCase()
 

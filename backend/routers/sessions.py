@@ -85,6 +85,27 @@ def _signed(supabase: Client, bucket: str, path: str | None) -> str | None:
         return None
 
 
+def _signed_many(supabase: Client, bucket: str, paths: list[str | None]) -> list[str | None]:
+    """Signed links for many objects in ONE Storage request, in the order given.
+
+    The list of sessions used to ask Storage for each thumbnail's link in turn, one round trip per
+    session, so Sessions took longer the more you had saved. Anything the batch misses (an error, an
+    older client) is signed one by one as before.
+    """
+    wanted = [p for p in paths if p]
+    found: dict[str, str] = {}
+    if wanted:
+        try:
+            items = supabase.storage.from_(bucket).create_signed_urls(wanted, _SIGNED_URL_TTL)
+            for item in items if isinstance(items, list) else []:
+                url = item.get("signedURL") or item.get("signedUrl")
+                if url and item.get("path"):
+                    found[item["path"]] = url
+        except Exception:
+            logger.warning("Batch signing failed for %d %s objects; signing one by one", len(wanted), bucket)
+    return [(found.get(p) or _signed(supabase, bucket, p)) if p else None for p in paths]
+
+
 @router.get("/sessions")
 def list_sessions(
     request: Request,
@@ -115,12 +136,10 @@ def list_sessions(
         raise HTTPException(500, f"Failed to fetch sessions: {exc}")
 
     rows = resp.data or []
+    thumbs = _signed_many(supabase, "thumbs", [row.get("thumb_path") for row in rows])
     return [
-        {
-            **{k: v for k, v in row.items() if k != "thumb_path"},
-            "thumb_url": _signed(supabase, "thumbs", row.get("thumb_path")),
-        }
-        for row in rows
+        {**{k: v for k, v in row.items() if k != "thumb_path"}, "thumb_url": thumb}
+        for row, thumb in zip(rows, thumbs)
     ]
 
 

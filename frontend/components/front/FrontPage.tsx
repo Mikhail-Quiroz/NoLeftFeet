@@ -1,5 +1,6 @@
 'use client'
-// The front page (signed out), ported from the user's approved design (new-ui/index.html). Their own
+// The front page (signed out), ported from the user's approved design (new-ui/index.html), on the water
+// like the rest of the app (the ocean look). Their own
 // clips: media/me/hero.mp4 (fast cuts, the pose drawn on in pink)
 // and media/me/wide.mp4 (slower, shown blurred), both cut by new-ui/tools/make_reel.py.
 import Link from 'next/link'
@@ -160,10 +161,10 @@ export default function FrontPage() {
   }
 
   return (
-    <div ref={pageRef} className={s.page} data-front>
+    <div ref={pageRef} className={s.page}>
       <header ref={topRef} className={s.top}>
         <Link className={s.brand} href="/" aria-label="NoLeftFeet, top of page"><Mascot width={38} />NoLeftFeet</Link>
-        <Link className={`${s.btn} ${s.btnInk}`} href="/auth">Log in</Link>
+        <Link className={`${s.btn} ${s.btnCream}`} href="/auth">Log in</Link>
       </header>
 
       <main>
@@ -174,7 +175,7 @@ export default function FrontPage() {
                 <h1>Improve your technique, have <span className={s.word}>No Left Feet</span></h1>
                 <p className={s.lede}>Coaching for your leaps, turns, and balances, from a video or live.</p>
                 <div className={s.actions}>
-                  <Link className={`${s.btn} ${s.btnInk} ${s.btnLg}`} href="/auth?mode=signup">Get started</Link>
+                  <Link className={`${s.btn} ${s.btnCream} ${s.btnLg}`} href="/auth?mode=signup">Get started</Link>
                   <a className={`${s.btn} ${s.btnLine} ${s.btnLg}`} href="#get" onClick={toNote}>What is NoLeftFeet?</a>
                 </div>
               </div>
@@ -211,7 +212,7 @@ export default function FrontPage() {
         <section ref={getRef} className={s.info} id="get" aria-label="From Mikhail, the dancer behind NoLeftFeet">
           <div className={s.wrap}>
             <h2 className={`${s.how} ${s.rv}`}>From Mikhail, the dancer behind NoLeftFeet</h2>
-            <article className={`${s.note} ${s.rv}`}>
+            <article className={`band ${s.note} ${s.rv}`}>
               <div className={s.sheet}>
                 <p>NoLeftFeet gives 100% free feedback to dancers. All you have to do is upload a video of yourself dancing to get critiques. You can also get live coaching if you decide to film yourself in the Live tab. Your videos are not used for any other purpose than giving you feedback.</p>
                 <p className={s.sign}>go out there and shine!!</p>
@@ -221,10 +222,10 @@ export default function FrontPage() {
             <div className={`${s.close} ${s.rv}`}>
               <Mascot width={116} />
               {/* data-nosnippet: never the text of a search result (the user, 2026-11-25) */}
-              <h2 data-nosnippet>Ready to <span className={s.word}>dance?</span></h2>
+              <h2 data-nosnippet>Ready to dance?</h2>
               <div className={s.actions}>
-                <Link className={`${s.btn} ${s.btnInk} ${s.btnLg}`} href="/auth?mode=signup">Create your account</Link>
-                <Link className={`${s.btn} ${s.btnCream} ${s.btnLg}`} href="/auth">Log in</Link>
+                <Link className={`${s.btn} ${s.btnCream} ${s.btnLg}`} href="/auth?mode=signup">Create your account</Link>
+                <Link className={`${s.btn} ${s.btnQuiet} ${s.btnLg}`} href="/auth">Log in</Link>
               </div>
             </div>
             <footer className={s.footer}>

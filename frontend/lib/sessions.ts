@@ -63,11 +63,54 @@ export function useAuthToken(): { token: string | null; ready: boolean } {
 
 const auth = (token: string) => ({ Authorization: `Bearer ${token}` })
 
+/**
+ * Wake the backend as soon as the app opens. It runs on Render's free plan, which sleeps after 15
+ * minutes without a request and takes the better part of a minute to wake, so it starts waking while
+ * the user is still on Upload or signing in, not when they open Sessions. Once per page load.
+ */
+let woken = false
+export function wakeBackend(): void {
+  if (woken || LOCAL_MODE || typeof window === 'undefined') return
+  woken = true
+  fetch(`${BACKEND}/health`, { cache: 'no-store' }).catch(() => {})
+}
+
+/*
+ * The list of sessions, kept for this tab (sessionStorage), so Sessions shows at once on the next visit
+ * while the fresh list loads behind it. Only for the same account, and only while the thumbnails'
+ * signed links (an hour) are still good. Saving, renaming, deleting and signing out clear it.
+ */
+const CACHE_KEY = 'nlf.sessions'
+const CACHE_MS = 50 * 60 * 1000
+
+/** Whose token this is (the token's `sub`), only to tell accounts apart in the cache. */
+function accountOf(token: string): string {
+  try {
+    return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub ?? token
+  } catch {
+    return token
+  }
+}
+
+/** The list from this tab's last visit to Sessions, if it is this account's and still fresh. */
+export function cachedSessions(token: string): SessionSummary[] | null {
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) ?? 'null')
+    if (c && c.account === accountOf(token) && Date.now() - c.at < CACHE_MS && Array.isArray(c.list)) return c.list
+  } catch { /* no storage, or an old entry */ }
+  return null
+}
+
+export function forgetSessions(): void {
+  try { sessionStorage.removeItem(CACHE_KEY) } catch { /* no storage */ }
+}
+
 export async function listSessions(token: string): Promise<SessionSummary[]> {
   const res = await fetch(`${BACKEND}/sessions`, { headers: auth(token) })
   if (!res.ok) throw new Error(`Could not load sessions (HTTP ${res.status})`)
-  const list: SessionSummary[] = await res.json()
-  return list.map((s) => ({ ...s, thumb_url: reachable(s.thumb_url) }))
+  const list: SessionSummary[] = (await res.json()).map((s: SessionSummary) => ({ ...s, thumb_url: reachable(s.thumb_url) }))
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ account: accountOf(token), at: Date.now(), list })) } catch { /* full or blocked */ }
+  return list
 }
 
 export async function getSession(token: string, id: string): Promise<SessionDetail | null> {
@@ -84,17 +127,20 @@ export async function renameSession(token: string, id: string, title: string): P
     headers: { ...auth(token), 'Content-Type': 'application/json' },
     body: JSON.stringify({ title }),
   })
+  forgetSessions()
   return res.ok
 }
 
 export async function deleteSession(token: string, id: string): Promise<boolean> {
   const res = await fetch(`${BACKEND}/sessions/${id}`, { method: 'DELETE', headers: auth(token) })
+  forgetSessions()
   return res.ok
 }
 
 /** The signed-in account and everything saved in it, deleted for good (the backend's DELETE /account). */
 export async function deleteAccount(token: string): Promise<boolean> {
   const res = await fetch(`${BACKEND}/account`, { method: 'DELETE', headers: auth(token) })
+  forgetSessions()
   return res.ok
 }
 
@@ -113,6 +159,7 @@ export async function saveSession(
   if (parts.thumb) form.append('thumb', parts.thumb, 'thumb.jpg')
   if (parts.pose) form.append('pose', parts.pose, 'pose.json.gz')
   const res = await fetch(`${BACKEND}/sessions`, { method: 'POST', headers: auth(token), body: form })
+  forgetSessions()
   let body: Record<string, unknown> = {}
   try { body = await res.json() } catch { /* not JSON */ }
   if (!res.ok) throw new Error(typeof body.detail === 'string' ? body.detail : `Saving failed (HTTP ${res.status})`)

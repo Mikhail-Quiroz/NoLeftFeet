@@ -1,17 +1,12 @@
 'use client'
 // The ocean behind the app (the look the user picked on /preview, live since 2026-12-23): soft beams of
 // light from the top right that sway slowly, over the water's gradient (globals.css), and the seabed at
-// the end of each page. The front page keeps its vintage sky (Sky.tsx), so neither is drawn there.
-import { usePathname } from 'next/navigation'
+// the end of each page, the front page included.
 import { useEffect, useId, useState } from 'react'
-import Sky from './Sky'
 
-const isFront = (p: string) => p === '/'
-
-/** The sky on the front page; the light everywhere else. */
+/** The light over the top of every page. */
 export function Backdrop() {
-  const front = isFront(usePathname() ?? '')
-  return front ? <Sky /> : <Light />
+  return <Light />
 }
 
 /** The glow where the light comes in and its beams, over the top of the page (it scrolls away with it). */
@@ -62,8 +57,6 @@ function Rays({ width, height, strength }: { width: number; height: number; stre
 
 /** The seabed at the end of a page: three smooth layers in the water's colors, darker toward the front. */
 export function Seabed() {
-  const front = isFront(usePathname() ?? '')
-  if (front) return null
   return (
     <svg viewBox="0 0 390 150" preserveAspectRatio="none" aria-hidden className="ocean-floor pointer-events-none block h-[calc(96px+var(--safe-bottom))] w-full shrink-0 sm:h-[130px]">
       <path d="M0 64C60 36 122 58 184 50S306 26 390 54V150H0Z" fill="#1D6178" />
