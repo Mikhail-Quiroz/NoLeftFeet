@@ -48,7 +48,7 @@
 // image-plane angles of a limb pointing at the lens are meaningless.
 import type { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { angleAt, angleAt3, footLowestY, kneeReading, legElevation, lowestFootY, TimedRollingBaseline, TimedRunningBodyScale, type Point3 } from './geometry'
-import { comboText, mainShape, rotationShapes, shapeMetrics, shapeSegments, type TurnShape } from './turnShapes'
+import { comboText, lowPencil, mainShape, rotationShapes, shapeMetrics, shapeMove, shapeSegments, type TurnShape } from './turnShapes'
 
 const NOSE = 0, L_EAR = 7, R_EAR = 8
 const L_SHOULDER = 11, R_SHOULDER = 12
@@ -1085,20 +1085,32 @@ export class TurnDetector {
     //    and pirouettes, named rotation by rotation (turnShapes.ts). A sequence with none of them carries
     //    on below exactly as before: on the reference footage no rotation of any other turn read as one.
     const wholeTurns = Math.max(1, Math.round(rotationDeg / 360))
-    const shapeFrames = frames.map((f, i) => ({ lm: f.lm, world: f.world, theta: f.theta, state: states[i].state }))
+    const shapeFrames = frames.map((f, i) => ({ lm: f.lm, world: f.world, theta: f.theta, state: states[i].state, hL: f.hL, hR: f.hR }))
     const rots = rotationShapes(shapeFrames, wholeTurns, workingLeg, { aspect: c.aspect })
-    const segs = shapeSegments(rots)
+    // Low pencil turns (the foot just off the floor) are named by the whole sequence: their rotations
+    // read like the end of any turn.
+    const shaped = shapeSegments(rots)
+    const pencil = shaped ? null : lowPencil(shapeFrames, rots, travel, { aspect: c.aspect })
+    const segs = pencil ? [{ shape: 'pencil' as const, turns: wholeTurns, idx: frames.map((_, i) => i) }] : shaped
     if (segs) {
       const move = mainShape(segs)
-      const own = segs.filter((sg) => (sg.shape === 'heldAttitude' ? 'attitude' : sg.shape) === move).flatMap((sg) => sg.idx)
+      const own = segs.filter((sg) => shapeMove(sg.shape) === move).flatMap((sg) => sg.idx)
       const shown = (v: number) => (Number.isFinite(v) ? v.toFixed(0) : '-')
+      // A low pencil's working leg is the foot that stayed up (the classifier's needs a foot raised high).
+      const leg = pencil ? pencil.working : workingLeg
+      const support = leg === 'L' ? 'R' : 'L'
       return {
         ...base,
+        ...(pencil ? {
+          workingLeg: leg,
+          supportingLeg: support,
+          direction: dirSign === 0 ? null : (support === 'L') === (dirSign < 0) ? 'en dehors' as const : 'en dedans' as const,
+        } : {}),
         kind: move,
         type: 'turn',
         rotations: wholeTurns,
         segments: segs.map(({ shape, turns }) => ({ shape, turns })),
-        metrics: shapeMetrics(move, shapeFrames, own, workingLeg, { aspect: c.aspect }),
+        metrics: shapeMetrics(move, shapeFrames, own, leg, { aspect: c.aspect }),
         reason: `${comboText(segs)}: [${rots.map((r) => `${r.shape ?? '?'} k${shown(r.kneeW)}/${shown(r.kneeSLow)} t${shown(r.thigh)}/${shown(r.thighHigh)} h${(r.hold * 100).toFixed(0)} g${(r.grip * 100).toFixed(0)} b${shown(r.behind)} E${(r.eShare * 100).toFixed(0)} P${(r.pShare * 100).toFixed(0)} D${(r.dShare * 100).toFixed(0)} n${r.idx.length}`).join(' | ')}]: ${summary}`,
       }
     }
@@ -1202,7 +1214,7 @@ export class TurnDetector {
     // 4. Chaîné: rotation with both feet down, stepping from foot to foot - two steps to a turn,
     //    so never faster than a turn per minChaineMs (real chaînés: 250-400 deg/s).
     // And it travels: every real chaîné crossed 1.6+ torso lengths of floor. A spin on two feet in
-    // place (a soutenu, a pencil turn) is a different turn this app does not name.
+    // place (a soutenu) is a different turn this app does not name; a low pencil turn is named above.
     const durMs = frames[n - 1].tMs - frames[0].tMs
     if (nD >= c.chaineMinDownShare * n && durMs >= c.minChaineMs && travel >= c.chaineMinTravel) {
       const dIdx = states.map((s, i) => (s.state === 'D' ? i : -1)).filter((i) => i >= 0)

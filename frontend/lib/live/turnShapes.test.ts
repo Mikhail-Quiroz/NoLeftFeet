@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { comboText, mainShape, shapeSegments, type RotationShape, type TurnShape } from './turnShapes'
 import { MOVE_FAMILY } from '../moves'
-import { loadFolder, replay } from './replay'
+import { FIXTURE_SETS, loadFolder, replay } from './replay'
 
 const rot = (shape: TurnShape | null, thighHigh = 60): RotationShape => ({ eShare: 0, pShare: 0, dShare: 0,
   shape, idx: [], kneeW: 160, kneeS: 165, kneeSLow: 160, thigh: 50, thighHigh, leg: 50,
@@ -90,3 +90,49 @@ describe.skipIf(loadFolder(FOLDER).length === 0)('real footage — leg hold turn
     }
   })
 })
+
+describe('attitude turns, front and back', () => {
+  it('names a front attitude turn as one, counted as an attitude turn', () => {
+    expect(comboText(segs(['frontAttitude', 'frontAttitude'])!)).toBe('2 front attitude turns')
+    expect(mainShape([{ shape: 'frontAttitude', turns: 2 }, { shape: 'pencil', turns: 1 }])).toBe('attitude')
+  })
+
+  it('does not name a front attitude inside a sequence of second turns (the leg coming in)', () => {
+    expect(segs(['second', 'second', 'frontAttitude'])).toBeNull()
+    expect(segs(['frontAttitude', 'second', 'second'])).toBeNull()
+  })
+
+  it('counts a first attitude reading before a leg hold as the leg going up into it', () => {
+    expect(segs(['attitude', 'legHold', 'legHold'])).toEqual([{ shape: 'legHold', turns: 3 }])
+  })
+})
+
+// The user's attitude examples: other dancers' videos, on the user's computer only. On the two pose readers
+// the app runs (uploads on the CPU, /live on the GPU) every clip is named and counted; on the Python reader
+// clip 3 (a long skirt, and the model flipping front to back twice) reads short.
+const ATT = 'attitude turns'
+for (const set of ['browserCpu', 'browserGpu'] as const) {
+  describe.skipIf(loadFolder(ATT, FIXTURE_SETS[set]).length === 0)(`real footage (${set}) — attitude turns`, () => {
+    const named = (n: number) => replay(loadFolder(ATT, FIXTURE_SETS[set]).find((f) => f.name === `Attitude turn ${n}`)!)
+      .events.map((e) => e.detail)
+    it('names the back ones as attitude turns and the front ones as front attitude turns', () => {
+      expect([1, 2, 3, 4].map(named)).toEqual([['4 attitude turns'], ['2 front attitude turns'], ['3 attitude turns'], ['3 front attitude turns']])
+    })
+  })
+}
+
+// The user's own pencil turns (clips 2-7) and one other dancer's (clip 1, on the user's computer only).
+const PEN = 'pencil turns'
+for (const set of ['python', 'browserCpu', 'browserGpu'] as const) {
+  describe.skipIf(loadFolder(PEN, FIXTURE_SETS[set]).length === 0)(`real footage (${set}) — pencil turns`, () => {
+    it('reads each as pencil turns only, with both legs straight', () => {
+      for (const fx of loadFolder(PEN, FIXTURE_SETS[set])) {
+        const ev = replay(fx).events
+        expect(ev.map((e) => e.move), fx.name).toEqual(['pencil'])
+        expect(Object.keys(ev[0].metrics).sort(), fx.name).toEqual(['pencil_leg_knee', 'pencil_support_knee'])
+        expect(ev[0].metrics.pencil_leg_knee!, fx.name).toBeGreaterThan(160)
+        expect(ev[0].metrics.pencil_support_knee!, fx.name).toBeGreaterThan(160)
+      }
+    })
+  })
+}

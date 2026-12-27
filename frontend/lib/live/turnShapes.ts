@@ -10,14 +10,26 @@
 //                  this on 29-94% of frames; no rotation of any other turn on the footage did, once.
 //   held attitude  the knee bent, the thigh above hip level and a hand at the foot (the foot held to the
 //                  pelvis). Wrist at the foot on 50-58% of frames; other turns at most 13%.
-//   attitude       the classic one: the knee bent, the thigh lifted, the foot out behind (away from the
-//                  standing knee, which a passé's foot touches). No reference turn read like it.
+//   attitude       the classic one: the thigh lifted and the leg pointing behind (140 degrees in the chest's
+//                  frame, where second turns never read past 110), the foot away from the standing knee
+//                  (which a passé's foot touches), the standing leg straight. The knee does not count:
+//                  seen while turning, a back attitude's knee reads 155-170 degrees, like a straight leg.
+//   front attitude the knee bent (115-150) and the thigh lifted in front (20-40 degrees in the chest's
+//                  frame), the foot away from the standing knee, never read as a second turn. The ends of
+//                  second turn sequences (the leg coming in) read like it, so it is not named in a
+//                  sequence with second turns. Calibrated 2026-12-26 on four attitude clips (two front,
+//                  two back) against every turn on the footage, on all three pose readers.
 //   pencil         both legs straight and the standing knee never bending (no plié: second turns plié
 //                  between turns), the working leg held low and in front, foot off the floor. The few
 //                  low, straight-legged rotations of other turns (the start of a second turn, a chaîné
 //                  step, a piqué) had the leg out to the side or behind.
-// Pencil and attitude are provisional: one dancer, 3 pencil and 3 held attitude rotations, and no
-// classic attitude on the footage at all. The user's own clips will calibrate them.
+//   low pencil     the user's own pencil turns (2026-12-26) hold the working foot just off the floor: the
+//                  thigh reads 13-30 degrees, like the end of any turn, a chaîné step or a walk round, so
+//                  a rotation alone cannot tell. The whole sequence can (lowPencil): the same foot up all
+//                  the way round and never put down, both knees straight, no passé or leg out to the side,
+//                  turning in place. On the footage only the pencils passed, plus a walk round right after
+//                  a russian landing (which the move engine drops as the spin out of the russian).
+// The higher pencil (thigh 35-58) is from one dancer's 3 rotations, still provisional.
 //
 // A sequence with no leg hold, attitude or pencil rotation is left to the classifier as before, so every
 // existing turn reads exactly as it did.
@@ -30,9 +42,11 @@ const L_HIP = 23, R_HIP = 24
 const L_KNEE = 25, R_KNEE = 26
 const L_ANKLE = 27, R_ANKLE = 28
 
-export type TurnShape = 'legHold' | 'heldAttitude' | 'attitude' | 'pencil' | 'second' | 'pirouette'
+export type TurnShape = 'legHold' | 'heldAttitude' | 'attitude' | 'frontAttitude' | 'pencil' | 'second' | 'pirouette'
 /** The shapes this module names; second turns and pirouettes are the classifier's. */
-export const NEW_SHAPES: ReadonlySet<TurnShape> = new Set(['legHold', 'heldAttitude', 'attitude', 'pencil'])
+export const NEW_SHAPES: ReadonlySet<TurnShape> = new Set(['legHold', 'heldAttitude', 'attitude', 'frontAttitude', 'pencil'])
+/** The move a shape belongs to: every kind of attitude is an attitude turn. */
+export const shapeMove = (s: TurnShape): TurnShape => (s === 'heldAttitude' || s === 'frontAttitude' ? 'attitude' : s)
 
 export interface ShapeConfig {
   /** Leg hold: ankle above the shoulders with a wrist within holdWristTorso of the shin, on this share. */
@@ -49,12 +63,34 @@ export interface ShapeConfig {
   attitudeMinThighDeg: number
   attitudeMinBehindDeg: number
   attitudeMinFootGap: number
+  /** Either attitude: the standing knee straight (median) and the feet not both down on most of the rotation. */
+  attitudeMinSupportKneeDeg: number
+  attitudeMaxDownShare: number
+  /** Front attitude: the knee bent between these, the thigh this high, the leg pointing at most this far from straight ahead. */
+  frontAttitudeMinKneeDeg: number
+  frontAttitudeMaxKneeDeg: number
+  frontAttitudeMinThighDeg: number
+  frontAttitudeMaxThighDeg: number
+  frontAttitudeMaxFrontDeg: number
   /** Pencil: both knees straight (the standing one at its 10th percentile), the leg low and in front. */
   pencilMinKneeDeg: number
   pencilMinThighDeg: number
   pencilMaxThighDeg: number
   pencilMaxThighHighDeg: number
   pencilMaxFrontDeg: number
+  /** Low pencil, over the whole sequence (feet heights in torso lengths above the floor, over its middle: this share is cut from each end). */
+  lowPencilTrim: number
+  /** At most this share of any rotation in passé, or with the leg out (second), and at most this much travel. */
+  lowPencilMaxPasseShare: number
+  lowPencilMaxStateShare: number
+  lowPencilMaxTravel: number
+  lowPencilMinKneeDeg: number
+  lowPencilMinUpShare: number
+  lowPencilMinLift: number
+  lowPencilMinFootHeight: number
+  lowPencilTouchHeight: number
+  lowPencilMaxTouchShare: number
+  lowPencilMaxStandingTravel: number
   /** A first rotation whose thigh rose at least this high is the leg going up into the shape after it. */
   riseThighDeg: number
   /** Second turns and pirouettes, by the classifier's per-frame states. */
@@ -72,9 +108,22 @@ export const DEFAULT_SHAPE_CONFIG: ShapeConfig = {
   heldGripShare: 0.3,
   bentKneeDeg: 125,
   heldMinThighDeg: 70,
-  attitudeMinThighDeg: 60,
-  attitudeMinBehindDeg: 100,
-  attitudeMinFootGap: 0.6,
+  // Back attitudes read 40-81 (one in a long skirt 40-46), behind 123-145, foot gap 0.53-0.99. The closest
+  // other rotations: piqué turns with the foot behind (gap 0.43-0.44), second turns (behind at most 109).
+  attitudeMinThighDeg: 40,
+  attitudeMinBehindDeg: 115,
+  attitudeMinFootGap: 0.5,
+  attitudeMinSupportKneeDeg: 140,
+  attitudeMaxDownShare: 0.55,
+  // Front attitudes read knee 113-149, thigh 52-84, behind 22-38, foot gap 0.52-0.75. Pirouettes: knee
+  // mostly under 120 and the foot at the standing knee (gap under 0.5 on 75% of them); second turns: knee
+  // 146-169 and read as second.
+  frontAttitudeMinKneeDeg: 110,
+  frontAttitudeMaxKneeDeg: 155,
+  frontAttitudeMinThighDeg: 45,
+  // A second turn at 15 fps, the leg out at hip height with the knee reading bent, read 90-94.
+  frontAttitudeMaxThighDeg: 88,
+  frontAttitudeMaxFrontDeg: 60,
   pencilMinKneeDeg: 155,
   // Pencils read 47-51 degrees; rotations of other turns that look like a pencil otherwise (the leg nearly
   // down at the end of a turn, a chaîné on the browser's readers, second turns at 15 fps) read 14-19.
@@ -82,6 +131,24 @@ export const DEFAULT_SHAPE_CONFIG: ShapeConfig = {
   pencilMaxThighDeg: 58,
   pencilMaxThighHighDeg: 70,
   pencilMaxFrontDeg: 60,
+  // The user's pencils (single to triple, both sides, three pose readers, 30 and 15 fps) against every other
+  // turn: passé and leg-out shares at most 13%, knees 156-163; over the middle 70% of the sequence the same
+  // foot up on 68-94% of frames, 0.07-0.31 above the other foot and 0.10-0.39 off the floor (median), down
+  // on at most 33% of frames; the standing foot moving at most 0.48 torso lengths. Chaînés and walking
+  // turns put the foot down on 36-100% of frames, travel 1+ torso lengths, or lift it 0.05 or less.
+  lowPencilTrim: 0.15,
+  // A piqué at 15 fps read passé on 16% of a rotation and travelled 1.8 torso lengths; the pencils read
+  // passé on none and travelled at most 0.8.
+  lowPencilMaxPasseShare: 0.1,
+  lowPencilMaxStateShare: 0.2,
+  lowPencilMaxTravel: 1.1,
+  lowPencilMinKneeDeg: 150,
+  lowPencilMinUpShare: 0.65,
+  lowPencilMinLift: 0.07,
+  lowPencilMinFootHeight: 0.1,
+  lowPencilTouchHeight: 0.05,
+  lowPencilMaxTouchShare: 0.35,
+  lowPencilMaxStandingTravel: 0.6,
   riseThighDeg: 100,
   secondShare: 0.25,
   passeShare: 0.4,
@@ -94,6 +161,9 @@ export interface ShapeFrame {
   theta: number
   /** The classifier's leg state: P passé, E extended, R raised, D both down, A both up. */
   state: string
+  /** Each foot's height above the floor, in torso lengths (for the low pencil). */
+  hL?: number
+  hR?: number
 }
 
 /** One rotation's readings (medians unless said), and the shape they make. */
@@ -206,11 +276,15 @@ function shapeOf(r: Omit<RotationShape, 'shape' | 'idx'>, c: ShapeConfig): TurnS
   const { eShare, pShare } = r
   if (r.hold >= c.holdShare || (r.grip >= c.gripShareHigh && r.thigh >= c.holdRisingThighDeg)) return 'legHold'
   if (r.grip >= c.heldGripShare && r.kneeW <= c.bentKneeDeg && r.thigh >= c.heldMinThighDeg) return 'heldAttitude'
-  if (r.kneeW <= c.bentKneeDeg && r.thigh >= c.attitudeMinThighDeg && r.behind >= c.attitudeMinBehindDeg &&
-      r.footGap >= c.attitudeMinFootGap && r.grip < c.heldGripShare) return 'attitude'
+  const attitudeBase = r.kneeS >= c.attitudeMinSupportKneeDeg && r.dShare <= c.attitudeMaxDownShare &&
+    r.footGap >= c.attitudeMinFootGap && r.grip < c.heldGripShare
+  if (attitudeBase && r.behind >= c.attitudeMinBehindDeg && r.thigh >= c.attitudeMinThighDeg) return 'attitude'
+  if (attitudeBase && r.kneeW >= c.frontAttitudeMinKneeDeg && r.kneeW <= c.frontAttitudeMaxKneeDeg &&
+      r.thigh >= c.frontAttitudeMinThighDeg && r.thigh <= c.frontAttitudeMaxThighDeg && r.behind <= c.frontAttitudeMaxFrontDeg && eShare < c.secondShare) return 'frontAttitude'
   if (r.kneeW >= c.pencilMinKneeDeg && r.kneeSLow >= c.pencilMinKneeDeg && r.thigh >= c.pencilMinThighDeg &&
       r.thigh <= c.pencilMaxThighDeg && r.thighHigh <= c.pencilMaxThighHighDeg && r.behind <= c.pencilMaxFrontDeg) return 'pencil'
-  if (eShare >= c.secondShare) return 'second'
+  // A leg out to the side is a second turn; one pointing behind is not (second turns read at most 109).
+  if (eShare >= c.secondShare) return r.behind >= c.attitudeMinBehindDeg ? null : 'second'
   if (pShare >= c.passeShare) return 'pirouette'
   return null
 }
@@ -270,8 +344,15 @@ export function shapeSegments(rots: readonly RotationShape[], config: Partial<Sh
   const c = { ...DEFAULT_SHAPE_CONFIG, ...config }
   if (!rots.some((r) => r.shape && NEW_SHAPES.has(r.shape))) return null
   const shapes = rots.map((r) => r.shape)
-  if (shapes.length >= 2 && shapes[0] !== shapes[1] && shapes[1] && (shapes[1] === 'legHold' || shapes[1] === 'attitude' || shapes[1] === 'heldAttitude') &&
+  // In a sequence with second turns, a front attitude reading is the leg coming in or going out.
+  if (shapes.includes('second')) for (let i = 0; i < shapes.length; i++) if (shapes[i] === 'frontAttitude') shapes[i] = null
+  if (!shapes.some((s) => s && NEW_SHAPES.has(s))) return null
+  if (shapes.length >= 2 && shapes[0] !== shapes[1] && shapes[1] && (shapes[1] === 'legHold' || shapes[1] === 'attitude' || shapes[1] === 'heldAttitude' || shapes[1] === 'frontAttitude') &&
       (shapes[0] === null || shapes[0] === 'second' || shapes[0] === 'pirouette') && rots[0].thighHigh >= c.riseThighDeg) {
+    shapes[0] = shapes[1]
+  }
+  // A first rotation read as an attitude before a leg hold or held attitude is the leg on its way up.
+  if (shapes.length >= 2 && (shapes[0] === 'attitude' || shapes[0] === 'frontAttitude') && (shapes[1] === 'legHold' || shapes[1] === 'heldAttitude')) {
     shapes[0] = shapes[1]
   }
   for (let i = 0; i < shapes.length; i++) if (!shapes[i] && i > 0) shapes[i] = shapes[i - 1]
@@ -286,10 +367,53 @@ export function shapeSegments(rots: readonly RotationShape[], config: Partial<Sh
   return segs.length ? segs : null
 }
 
+/**
+ * A whole sequence of low pencil turns (see the header), with the working leg: the foot that stays up.
+ * Null when it is not one.
+ */
+export function lowPencil(
+  frames: readonly ShapeFrame[],
+  rots: readonly RotationShape[],
+  /** How far the body travelled over the sequence, in torso lengths. */
+  travel: number,
+  config: Partial<ShapeConfig> = {},
+): { working: 'L' | 'R' } | null {
+  const c = { ...DEFAULT_SHAPE_CONFIG, ...config }
+  if (!rots.length || !frames.length) return null
+  if (rots.some((r) => r.eShare > c.lowPencilMaxStateShare || r.pShare > c.lowPencilMaxPasseShare)) return null
+  if (!(travel <= c.lowPencilMaxTravel)) return null
+  // The feet over the middle of the sequence: it starts with the push off the floor and ends landing.
+  const trim = Math.floor(frames.length * c.lowPencilTrim)
+  const midFrames = frames.slice(trim, frames.length - trim)
+  const feet = midFrames.filter((f) => Number.isFinite(f.hL) && Number.isFinite(f.hR))
+  if (feet.length < 0.8 * midFrames.length || feet.length < 5) return null
+  const lUp = feet.filter((f) => f.hL! > f.hR!).length / feet.length
+  const working: 'L' | 'R' = lUp >= 0.5 ? 'L' : 'R'
+  const up = feet.map((f) => (working === 'L' ? f.hL! : f.hR!))
+  const down = feet.map((f) => (working === 'L' ? f.hR! : f.hL!))
+  if (Math.max(lUp, 1 - lUp) < c.lowPencilMinUpShare) return null
+  if (!(med(up.map((u, i) => u - down[i])) >= c.lowPencilMinLift)) return null
+  if (!(med(up) >= c.lowPencilMinFootHeight)) return null
+  if (up.filter((u) => u < c.lowPencilTouchHeight).length / up.length > c.lowPencilMaxTouchShare) return null
+  const W = working === 'L' ? { h: L_HIP, k: L_KNEE, a: L_ANKLE } : { h: R_HIP, k: R_KNEE, a: R_ANKLE }
+  const S = working === 'L' ? { h: R_HIP, k: R_KNEE, a: R_ANKLE } : { h: L_HIP, k: L_KNEE, a: L_ANKLE }
+  const world = frames.filter((f) => f.world).map((f) => f.world!)
+  if (world.length < 0.8 * frames.length) return null
+  if (!(med(world.map((w) => angleAt3(w[W.k], w[W.h], w[W.a]))) >= c.lowPencilMinKneeDeg)) return null
+  if (!(med(world.map((w) => angleAt3(w[S.k], w[S.h], w[S.a]))) >= c.lowPencilMinKneeDeg)) return null
+  // Turning in place: the standing foot's spread across the picture, in torso lengths.
+  const torso = med(frames.map(({ lm }) => Math.hypot((lm[L_SHOULDER].x + lm[R_SHOULDER].x - lm[L_HIP].x - lm[R_HIP].x) / 2 * c.aspect,
+    (lm[L_SHOULDER].y + lm[R_SHOULDER].y - lm[L_HIP].y - lm[R_HIP].y) / 2)))
+  const xs = frames.map(({ lm }) => lm[S.a].x * c.aspect)
+  if (!(torso > 1e-6) || (pct(xs, 0.9) - pct(xs, 0.1)) / torso > c.lowPencilMaxStandingTravel) return null
+  return { working }
+}
+
 const SHAPE_NAME: Record<TurnShape, [string, string]> = {
   legHold: ['leg hold turn', 'leg hold turns'],
   heldAttitude: ['held attitude turn', 'held attitude turns'],
   attitude: ['attitude turn', 'attitude turns'],
+  frontAttitude: ['front attitude turn', 'front attitude turns'],
   pencil: ['pencil turn', 'pencil turns'],
   second: ['second turn', 'second turns'],
   pirouette: ['pirouette', 'pirouettes'],
@@ -304,7 +428,7 @@ export function comboText(segs: ReadonlyArray<{ shape: TurnShape; turns: number 
 export function mainShape(segs: ReadonlyArray<{ shape: TurnShape; turns: number }>): 'legHold' | 'attitude' | 'pencil' {
   const totals = new Map<'legHold' | 'attitude' | 'pencil', { turns: number; last: number }>()
   segs.forEach((s, i) => {
-    const k = s.shape === 'heldAttitude' ? 'attitude' : s.shape
+    const k = shapeMove(s.shape)
     if (k !== 'legHold' && k !== 'attitude' && k !== 'pencil') return
     const t = totals.get(k) ?? { turns: 0, last: -1 }
     totals.set(k, { turns: t.turns + s.turns, last: i })
@@ -350,10 +474,10 @@ export function shapeMetrics(
     }
   }
   if (move === 'attitude') {
-    return {
-      attitude_support_knee: m((x) => x.kneeS),
-      attitude_thigh_height: m((x) => x.thigh),
-    }
+    // Only the standing knee. The thigh's height is not critiqued: on the user's four attitude clips, all
+    // with the knee at about hip height, it read 52-87 (a front or back leg points toward or away from
+    // the camera and reads low), so every one would have been told to lift the knee.
+    return { attitude_support_knee: m((x) => x.kneeS) }
   }
   return {
     pencil_support_knee: m((x) => x.kneeS),

@@ -53,6 +53,12 @@ export const FOLDER_EXPECT: Record<string, FolderExpectation> = {
   illusion: { move: 'illusion', series: true },
   // À la seconde turns with the spot moved a quarter turn every two turns, ending in pirouettes.
   'changing spot 2nd turns': { move: 'changingSpot', floaters: false },
+  // Pencil turns, the foot just off the floor (2026-12-26). Clip 1 is another dancer's (on the user's
+  // computer only); 2-7 are the user's own, cut from one recording: doubles, singles and triples, both sides.
+  'pencil turns': { move: 'pencil', rotations: [3, 2, 2, 1, 1, 3, 3] },
+  // Attitude turns, other dancers' clips (on the user's computer only): 1 and 3 behind, from an inside
+  // prep; 2 and 4 in front, from a normal prep. turnShapes.test.ts checks front against back.
+  'attitude turns': { move: 'attitude', rotations: [4, 2, 3, 3] },
   // Floaters (no plié between the turns) and regular second turns mixed: à la seconde turns with
   // floaters. A floater is told by the arms up and the standing knee straight (TurnDetector
   // floaterTurns); the plié itself cannot be seen on a webcam.
@@ -91,6 +97,12 @@ export const FOLDER_EXPECT: Record<string, FolderExpectation> = {
  * their thresholds; and floater 10, which reads as a changing spot.
  */
 export const KNOWN: Record<string, string> = {
+  'python attitude turns/Attitude turn 3 @15fps': 'a long skirt hides the working leg, and the model flips front to back twice',
+  'python pencil turns/Pencil turn 5 @15fps': 'at 15 fps the single turn keeps 14 frames and the working foot reads down on 4 of the middle 10',
+  'browserCpu pencil turns/Pencil turn 5 @15fps': 'at 15 fps the single turn keeps 13 frames and the working foot barely reads off the floor',
+  'browserGpu pencil turns/Pencil turn 5 @15fps': 'at 15 fps the single turn keeps 13 frames and the working foot barely reads off the floor',
+  'browserCpu pencil turns/Pencil turn 6 @15fps': 'at 15 fps the foot reads 0.10 torso lengths off the floor, just under the line, and the triple travels like a chaîné',
+  'python attitude turns/Attitude turn 3': 'a long skirt hides the working leg, and the model flips front to back twice: 2 rotations, read as a second turn and a pirouette',
   'browserCpu switch leap/switch leap 2': 'a turn-round before the leap reads as an unsure turn',
   'browserCpu arabesque/arabesque 1': 'the turn after it crosses 150 degrees inside the 400 ms hold, which vetoes it as a preparation',
   'browserCpu a la seconde turns/a la seconde 6': 'passé readings among the 12 leg-out frames pull the change-point a turn early (1 + 4)',

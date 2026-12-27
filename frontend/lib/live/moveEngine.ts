@@ -32,7 +32,7 @@ import type { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { JumpRepDetector, type JumpRepEvent } from './jumpDetector'
 import { ArabesqueDetector, type ArabesqueEvent } from './arabesqueDetector'
 import { TurnDetector, type TurnEvent } from './turnDetector'
-import { comboText } from './turnShapes'
+import { comboText, shapeMove } from './turnShapes'
 import { KickDetector, type KickEvent } from './kickDetector'
 import { IllusionDetector, type IllusionShape } from './illusionDetector'
 import { classifyJump, hasEntryTurn, type JumpContext, type JumpVerdict } from './jumpType'
@@ -646,7 +646,7 @@ function turnToMove(r: TurnEvent, tMs: number): MoveEvent {
     : r.kind === 'legHold' || r.kind === 'attitude' || r.kind === 'pencil' ? r.kind
     : 'turnUnsure'
   // A combo counts the turns of the shape it is named for (a held attitude is an attitude).
-  const own = (r.segments ?? []).filter((sg) => (sg.shape === 'heldAttitude' ? 'attitude' : sg.shape) === r.kind)
+  const own = (r.segments ?? []).filter((sg) => shapeMove(sg.shape) === r.kind)
   const count = r.kind === 'pique' ? (r.turns ?? r.rotations) : r.kind === 'seconde' ? (r.secondeTurns ?? r.rotations)
     : r.segments ? own.reduce((a, sg) => a + sg.turns, 0) || r.rotations : r.rotations
   const detail = r.segments ? comboText(r.segments)
